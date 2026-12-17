@@ -98,5 +98,5 @@ tests/                     Playwright: smoke, navigation, home, calculator, lead
 
 ## CI
 
-`.github/workflows/ci.yml`: install → typecheck → lint → check-content → check-placeholders (main only) → build → JS budget → Playwright + axe → Lighthouse → deploy.
+`.github/workflows/ci.yml`: install → typecheck → lint → check-content → check-placeholders (main only; a warning until launch, the release gate is `pnpm build:prod`) → build → JS budget → Playwright + axe → Lighthouse → deploy.
 Deploy needs repo variable `CF_PAGES_PROJECT` and secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; without them the deploy job is skipped. Optional repo variables: `SITE_URL`, `ANALYTICS_PROVIDER`, `ANALYTICS_ENDPOINT`, `ANALYTICS_SITE`.
