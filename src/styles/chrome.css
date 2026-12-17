@@ -203,17 +203,21 @@
     .heading-page { font-size: clamp(3rem, 4.2vw, 4rem); line-height: 0.95; }
   }
 
-  /* ── Legal draft plaque (PRD §6.9) */
-  .draft-plaque {
-    align-self: flex-start;
-    border-radius: var(--radius-card);
-    border: 1px solid rgb(245 185 74 / 0.35);
-    background: rgb(245 185 74 / 0.08);
-    color: #f5c46a;
-    padding: 0.625rem 0.875rem;
-    font-size: 0.875rem;
-    font-weight: 500;
+  /* ── Legal pages (views/LegalPage.tsx): links in the text, the cookie inventory table */
+  .legal-link {
+    color: var(--white);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.35);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color var(--dur-ui) var(--ease-standard);
   }
+  .legal-link:hover { text-decoration-color: currentColor; }
+  .legal-table-wrap { overflow-x: auto; border-radius: var(--radius-card); border: 1px solid var(--white-09); }
+  .legal-table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; text-align: left; }
+  .legal-table th { padding: 0.75rem 1rem; font-weight: 500; color: var(--white); background: var(--white-02); border-bottom: 1px solid var(--white-09); }
+  .legal-table td { padding: 0.75rem 1rem; vertical-align: top; color: rgb(255 255 255 / 0.65); }
+  .legal-table code { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--white); white-space: nowrap; }
 }
 
 @layer components {

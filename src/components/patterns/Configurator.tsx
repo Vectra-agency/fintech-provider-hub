@@ -78,6 +78,8 @@ export function Configurator({ lang, labels: L, products, privacyHref, initialPr
   // preselect from the query once it is known (adjusting state during render, not in an effect)
   const search = useSyncExternalStore(noSubscribe, getSearch, getServerSearch);
   const [appliedSearch, setAppliedSearch] = useState('');
+  // a product from the query (the link of a product without a page) stays ticked like the page's own one
+  const [queryProduct, setQueryProduct] = useState<ProductId | null>(null);
   if (readQuery && search !== appliedSearch) {
     setAppliedSearch(search);
     const q = new URLSearchParams(search);
@@ -88,7 +90,10 @@ export function Configurator({ lang, labels: L, products, privacyHref, initialPr
       setBusiness(b);
       setSelected(inPortfolioOrder([...fromQuery, ...RECOMMENDED[b]]));
       setStep(1);
-    } else if (isProduct(p)) setSelected([p]);
+    } else if (isProduct(p)) {
+      setSelected([p]);
+      setQueryProduct(p);
+    }
   }
 
   // after the visitor moves between steps: focus the new heading, bring the calculator into view
@@ -108,7 +113,7 @@ export function Configurator({ lang, labels: L, products, privacyHref, initialPr
   const pickBusiness = (b: BusinessId) => {
     setBusiness(b);
     setError('');
-    if (!touched) setSelected(inPortfolioOrder([...start, ...RECOMMENDED[b]]));
+    if (!touched) setSelected(inPortfolioOrder([...start, ...(queryProduct ? [queryProduct] : []), ...RECOMMENDED[b]]));
     track('calc_business', { business: b });
   };
 

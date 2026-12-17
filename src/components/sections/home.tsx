@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
 import { RECOMMENDED } from '@/content/products';
-import { pagePath } from '@/lib/routes';
+import { pagePath, productPath } from '@/lib/routes';
 import { getDict } from '@/content';
 import { HeroProduct } from '@/components/hero/HeroProduct';
 import { Button } from '@/components/ui/Button';
@@ -128,7 +128,7 @@ export function HomeSolutions({ lang }: { lang: Lang }) {
                   <p className="plan-desc">{s.short}</p>
                   <Checks items={s.pts} className={`product-pts${featured ? ' is-cols' : ''}`} />
                   <p className="product-terms">{s.terms}</p>
-                  <Button href={pagePath(lang, s.id)} variant={featured ? 'outline' : 'ghost'} icon="arrow" className="w-full normal-case">
+                  <Button href={productPath(lang, s.id)} variant={featured ? 'outline' : 'ghost'} icon="arrow" className="w-full normal-case">
                     {S.more}
                     {/* descriptive link text for AT/SEO without changing the visible copy */}
                     <span className="sr-only">: {s.name}</span>
@@ -166,7 +166,7 @@ export function HomeCases({ lang }: { lang: Lang }) {
                   {RECOMMENDED[c.id].map((id, j) => (
                     <span key={id}>
                       {j > 0 && ' · '}
-                      <Link href={pagePath(lang, id)}>{names[id]}</Link>
+                      <Link href={productPath(lang, id)}>{names[id]}</Link>
                     </span>
                   ))}
                 </p>

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { getDict } from '../src/content';
 import { BUSINESS_LABELS, PRODUCT_IDS, PRODUCT_NAMES, RECOMMENDED } from '../src/content/products';
-import { pagePath } from '../src/lib/routes';
+import { productPath } from '../src/lib/routes';
 
 // The calculator (business → products → details → request) replaced the PRD §7.6 lead block (PRD §13 scenario 8).
 const ru = getDict('ru');
@@ -138,9 +138,10 @@ test('copy fallback selects the request text and explains', async ({ page }) => 
   await expect(ta).toBeFocused();
 });
 
+// a product without a page (AML API) links to the calculator with itself in the query instead
 test('a product page ticks its own product', async ({ page }) => {
   for (const id of PRODUCT_IDS) {
-    await page.goto(pagePath('ru', id));
+    await page.goto(productPath('ru', id));
     const calc = calcOf(page);
     await calc.locator('label.calc-tile', { hasText: BUSINESS_LABELS.ru.other }).click();
     await next(page, ru.calc.next).click();

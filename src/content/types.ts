@@ -4,6 +4,7 @@
  */
 import type { HeadingText } from '@/components/ui/TwoPartHeading';
 import type { BusinessId, ProductId } from './products';
+import type { PageKey } from '@/lib/routes';
 
 export type { BusinessId, ProductId } from './products';
 export type ScreenKey = 'wallet' | 'deposit' | 'issue' | 'setup' | 'cards' | 'freeze' | 'wdUsdt' | 'wdAlipay' | 'wdRub';
@@ -16,7 +17,6 @@ type Pairs = readonly Pair[];
 type Screens = readonly ScreenKey[];
 
 type PageHero = { eyebrow: Str; h1: Str; sub: Str };
-type DocPage = { eyebrow: Str; h1: Str; draft: Str; updated: Str; s: Pairs };
 
 /** Every product page: hero, "what's included" cards, who it fits, terms. */
 type ProductPage = PageHero & {
@@ -29,8 +29,8 @@ type ProductPage = PageHero & {
   terms: Str;
 };
 
-export type MetaKey =
-  | 'home' | ProductId | 'build' | 'projects' | 'about' | 'contact' | 'privacy' | 'terms' | '404';
+/** Page titles: every page of routes.ts PAGES, plus the 404. */
+export type MetaKey = PageKey | '404';
 
 export interface Dict {
   langName: Str;
@@ -134,7 +134,6 @@ export interface Dict {
     qr: ProductPage & { flowH: Str; flow: Pairs };
     payouts: ProductPage & { phones: Screens; flowH: Str; flow: Pairs };
     ramp: ProductPage & { phones: Screens; flowH: Str; flow: Pairs };
-    aml: ProductPage & { stackH: Str; stack: List; whyH: Str; why: List };
     whitelabel: ProductPage & {
       phones: Screens;
       brandH: Str;
@@ -150,8 +149,6 @@ export interface Dict {
     projects: PageHero & { groups: readonly (readonly [Str, Str, Screens])[]; note: Str };
     about: PageHero & { doH: Str; dos: Pairs; notH: Str; notP: Str; forH: Str; fors: List; coH: Str; co: Pairs };
     contact: PageHero;
-    privacy: DocPage;
-    terms: DocPage;
     '404': { h1: Str; sub: Str; cta: Str };
   };
   footer: { tag: Str; disc: Str; company: Str; legal: Str; rights: Str };

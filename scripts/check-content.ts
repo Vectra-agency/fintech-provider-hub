@@ -18,7 +18,7 @@ import { ru } from '../src/content/ru';
 import { ADM } from '../src/content/admin';
 import { SS } from '../src/content/screens';
 import { META_DESC_MAX, metaDesc } from '../src/content/meta';
-import { PAGE_KEYS } from '../src/lib/routes';
+import { PAGE_KEYS, PRODUCTS_WITHOUT_PAGE } from '../src/lib/routes';
 import { BUSINESS_IDS, OPTIONS, PRODUCT_IDS, PRODUCT_NAMES, RECOMMENDED } from '../src/content/products';
 
 const errors: string[] = [];
@@ -80,7 +80,10 @@ for (const d of [en, ru]) {
   if (d.calc.steps.length !== 4) errors.push(`${lang}.calc.steps: the calculator has 4 steps`);
 }
 for (const id of PRODUCT_IDS) {
-  if (!(PAGE_KEYS as readonly string[]).includes(id)) errors.push(`product ${id}: no page in PAGES`);
+  const pageless = (PRODUCTS_WITHOUT_PAGE as readonly string[]).includes(id);
+  const paged = (PAGE_KEYS as readonly string[]).includes(id);
+  if (!paged && !pageless) errors.push(`product ${id}: no page in PAGES and not in PRODUCTS_WITHOUT_PAGE`);
+  if (paged && pageless) errors.push(`product ${id}: in PRODUCTS_WITHOUT_PAGE but has a page in PAGES`);
   if (!OPTIONS[id].length) errors.push(`product ${id}: no calculator options`);
 }
 

@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
 import { TG_HANDLE, tgUrl } from '@/lib/i18n';
-import { pagePath } from '@/lib/routes';
+import { LEGAL_PAGES, pagePath, productPath } from '@/lib/routes';
+import { COMPANY } from '@/lib/company';
 import { getDict } from '@/content';
 import { LogoLockup } from '@/components/ui/Logo';
 import { TelegramIcon } from '@/components/ui/icons';
 
 /**
- * PRD §5 footer in the reference layout: logo + tagline + Telegram; Solutions; Company; Legal.
- * Bottom row: legal disclaimer (instead of the reference's "All systems operational") and ©.
+ * PRD §5 footer in the reference layout: logo + tagline + Telegram; Solutions; Company; Legal (the six documents).
+ * Bottom row: company details and the legal disclaimer (instead of the reference's "All systems operational"), ©.
  * The disclaimer is mandatory on every page (PRD §9.1).
  */
 export function Footer({ lang }: { lang: Lang }) {
@@ -34,7 +35,7 @@ export function Footer({ lang }: { lang: Lang }) {
               Telegram @{TG_HANDLE}
             </a>
           </div>
-          <FooterCol title={d.nav.solutions} links={[...d.sol.map((s): [string, string] => [pagePath(lang, s.id), s.name]), [pagePath(lang, 'build'), d.nav.build]]} />
+          <FooterCol title={d.nav.solutions} links={[...d.sol.map((s): [string, string] => [productPath(lang, s.id), s.name]), [pagePath(lang, 'build'), d.nav.build]]} />
           <FooterCol
             title={d.footer.company}
             links={[
@@ -43,16 +44,17 @@ export function Footer({ lang }: { lang: Lang }) {
               [pagePath(lang, 'contact'), d.nav.contact],
             ]}
           />
-          <FooterCol
-            title={d.footer.legal}
-            links={[
-              [pagePath(lang, 'privacy'), d.meta.privacy],
-              [pagePath(lang, 'terms'), d.meta.terms],
-            ]}
-          />
+          <FooterCol title={d.footer.legal} links={LEGAL_PAGES.map((p): [string, string] => [pagePath(lang, p), d.meta[p]])} />
         </div>
-        <div className="flex flex-col gap-4 border-t border-white/10 py-8 text-sm text-white/55 md:flex-row md:items-start md:justify-between md:gap-12">
-          <p className="max-w-[70ch] text-xs leading-relaxed text-white/50">{d.footer.disc}</p>
+        <div className="flex flex-col gap-6 border-t border-white/10 py-8 text-sm text-white/55 md:flex-row md:items-start md:justify-between md:gap-12">
+          <div className="flex max-w-[70ch] flex-col gap-4">
+            <address className="text-xs leading-relaxed text-white/60 not-italic">
+              <span className="block font-medium text-white/80">{COMPANY.name}</span>
+              <span className="block">{COMPANY.registration}</span>
+              <span className="block">{COMPANY.address}</span>
+            </address>
+            <p className="text-xs leading-relaxed text-white/50">{d.footer.disc}</p>
+          </div>
           <p className="shrink-0">{d.footer.rights}</p>
         </div>
       </div>

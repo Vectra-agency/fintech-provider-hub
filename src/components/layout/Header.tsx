@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { Lang } from '@/lib/i18n';
 import { otherLang } from '@/lib/i18n';
-import { type HomeAnchor, pagePath, parsePath } from '@/lib/routes';
+import { type HomeAnchor, pagePath, parsePath, productPath } from '@/lib/routes';
 import type { ProductId } from '@/content/types';
 import { Button } from '@/components/ui/Button';
 import { LogoLockup } from '@/components/ui/Logo';
@@ -198,7 +198,7 @@ function SolutionsMenu({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
       </button>
       <div id={panelId} className="dropdown-panel" data-open={open || undefined} hidden={!open}>
         {labels.sol.map((s) => (
-          <Link key={s.id} href={pagePath(lang, s.id)} className="dropdown-item" onClick={() => setOpen(false)}>
+          <Link key={s.id} href={productPath(lang, s.id)} className="dropdown-item" onClick={() => setOpen(false)}>
             <b>{s.name}</b>
             <span>{s.short}</span>
           </Link>
@@ -286,7 +286,7 @@ function MobileMenu({
           {labels.solutions}
         </Link>
         {labels.sol.map((s) => (
-          <Link key={s.id} href={pagePath(lang, s.id)} className="mobile-link mobile-sub">
+          <Link key={s.id} href={productPath(lang, s.id)} className="mobile-link mobile-sub">
             {s.name}
           </Link>
         ))}

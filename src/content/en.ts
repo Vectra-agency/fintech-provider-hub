@@ -4,7 +4,6 @@
  * Russia and SBP included.
  * Two-part headings are stored as [part1, part2]; `pnpm check:content` checks structure and copy rules.
  */
-import { TG_HANDLE } from '@/lib/i18n';
 import type { Dict } from './types';
 
 export const en = {
@@ -29,14 +28,17 @@ export const en = {
     qr: 'QR Payments API: Russia and 19 Countries',
     payouts: 'International Payouts API: Alipay, WeChat, USDT to CNY',
     ramp: 'Fiat On/Off-Ramp API via SBP',
-    aml: 'AML API: 9 Providers in One API',
     whitelabel: 'White-Label Fintech Solutions',
     build: 'Build Your Fintech Solution',
     projects: 'Case Study: Crypto Wallet in Telegram',
     about: 'About Us',
     contact: 'Contact Us on Telegram',
+    terms: 'Terms of Service',
     privacy: 'Privacy Policy',
-    terms: 'Terms of Use',
+    amlPolicy: 'AML & Compliance Policy',
+    risk: 'Risk Disclosure',
+    refund: 'Refund & Cancellation Policy',
+    cookies: 'Cookie Policy',
   },
   nav: {
     solutions: 'Solutions',
@@ -501,36 +503,6 @@ export const en = {
       termsH: 'Terms',
       terms: 'Options depend on the program and legal requirements. Terms are agreed individually.',
     },
-    aml: {
-      eyebrow: 'API · AML',
-      h1: 'AML API: 9 providers in one API',
-      sub: 'Crypto wallet and transaction screening and digital asset risk scoring. One integration instead of nine.',
-      cta: 'Discuss integration',
-      stackH: 'How a check works',
-      stack: [
-        'Your product',
-        'Request: an address or a transaction',
-        'Fintech Provider Hub AML API',
-        '9 AML providers',
-        'Check result in your product',
-      ],
-      incH: 'What’s included',
-      inc: [
-        ['Wallet screening', 'Checks on the crypto addresses your users deal with.'],
-        ['Transaction screening', 'Checks on incoming and outgoing transactions.'],
-        ['Risk scoring', 'Digital asset risk scoring based on provider data.'],
-      ],
-      whyH: 'Why one API',
-      why: [
-        'One integration instead of connecting to each provider',
-        'Checks from several providers in one place',
-        'The set of providers and checks is agreed for your project',
-      ],
-      fitH: 'Who it’s for',
-      fit: ['Exchange services and crypto exchanges', 'Crypto wallets', 'Services that accept crypto payments'],
-      termsH: 'Terms',
-      terms: 'Individual terms. The set of providers and checks is agreed for each project.',
-    },
     whitelabel: {
       eyebrow: 'Turnkey development',
       h1: 'White Label Fintech Solutions',
@@ -616,9 +588,9 @@ export const en = {
       ],
       coH: 'Company details',
       co: [
-        ['Legal name', 'To be published after confirmation'],
-        ['Registration number', 'To be published after confirmation'],
-        ['Registered address', 'Hong Kong · full address to be published'],
+        ['Legal name', 'FintechProviderHub Limited'],
+        ['Registration number', 'Hong Kong Business Registration No. 81703609'],
+        ['Registered address', 'RM 10, Unit A, 7/F, Harbour Sky, 28 Sze Shan Street, Yau Tong, Hong Kong'],
       ],
     },
     contact: {
@@ -626,78 +598,12 @@ export const en = {
       h1: 'Contact',
       sub: 'The fastest way to reach us is Telegram. Or build your solution in the calculator below and we’ll send you an offer.',
     },
-    privacy: {
-      eyebrow: 'Legal',
-      h1: 'Privacy Policy',
-      draft: 'Draft for legal review. Company details will be added after confirmation.',
-      updated: 'Last updated: [date]',
-      s: [
-        [
-          'Who we are',
-          'This website is operated by [Company legal name], a company registered in Hong Kong under number [registration number], with its registered address at [address] (“we”, “us”).',
-        ],
-        [
-          'What we collect',
-          'This website has no user accounts. When you send a request through the calculator, we receive what you enter: your type of business, the products you chose, your project name or website, planned volume, Telegram username or email and your comments. Requests are delivered to us on Telegram. When you message us on Telegram directly, we receive your username and the content of your messages. Our hosting provider may process technical data such as IP address and browser type to deliver the site securely.',
-        ],
-        [
-          'Analytics',
-          'We use analytics without advertising cookies to count visits and button clicks. [Name of analytics provider].',
-        ],
-        [
-          'How we use data',
-          'We use your request and messages only to answer you, prepare a demo or a commercial proposal, and keep a record of our communication.',
-        ],
-        [
-          'Sharing',
-          'We do not sell personal data. We may share it with service providers who help us operate, under confidentiality obligations, or where required by law.',
-        ],
-        [
-          'Retention',
-          'We keep requests and correspondence for as long as needed for the purposes above or as required by law.',
-        ],
-        [
-          'Your rights',
-          `You can ask us to access, correct or delete your personal data by writing to us on Telegram @${TG_HANDLE} or at [email].`,
-        ],
-      ],
-    },
-    terms: {
-      eyebrow: 'Legal',
-      h1: 'Terms of Use',
-      draft: 'Draft for legal review.',
-      updated: 'Last updated: [date]',
-      s: [
-        [
-          'About this website',
-          'This website presents the products and services of [Company legal name]. It is for information only and is not an offer to provide any financial service.',
-        ],
-        [
-          'Partner services',
-          'Card programs, QR payments, fiat on/off-ramp, payouts and AML checks are provided by third-party licensed partners and providers. Their availability depends on the partner, the region and individual approval.',
-        ],
-        [
-          'Interface examples',
-          'Screens on this website use demo data and example brand palettes. Figures, prices and statuses shown in them are illustrative.',
-        ],
-        [
-          'Calculator',
-          'The calculator helps you put together a request and is not an offer. Onboarding terms are agreed individually.',
-        ],
-        ['No advice', 'Nothing on this website is legal, tax or investment advice.'],
-        [
-          'Intellectual property',
-          'The website content and design belong to [Company legal name] unless stated otherwise.',
-        ],
-        ['Contact', `Questions about these terms: Telegram @${TG_HANDLE}.`],
-      ],
-    },
   },
   footer: {
     tag: 'Financial APIs and white-label products: wallet, cards, QR payments, payouts, on/off-ramp and AML.',
     disc: 'Fintech Provider Hub is a technology developer and integrator. We are not a bank, an e-money institution or a card issuer. Card programs, fiat and payment services are provided by licensed partners; availability depends on the partner and the region.',
     company: 'Company',
     legal: 'Legal',
-    rights: '© 2026 Fintech Provider Hub · Hong Kong',
+    rights: '© 2026 FintechProviderHub Limited. All rights reserved.',
   },
 } as const satisfies Dict;

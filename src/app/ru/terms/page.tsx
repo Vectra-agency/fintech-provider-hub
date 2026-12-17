@@ -1,8 +1,8 @@
 import { pageMetadata } from '@/lib/seo';
-import { TermsPage } from '@/views/TermsPage';
+import { LegalPage } from '@/views/LegalPage';
 
 export const metadata = pageMetadata('ru', 'terms');
 
 export default function Page() {
-  return <TermsPage lang="ru" />;
+  return <LegalPage lang="ru" page="terms" />;
 }

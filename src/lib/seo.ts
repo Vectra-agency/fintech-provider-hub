@@ -3,6 +3,7 @@ import { type Lang, OG_LOCALE, otherLang, tgUrl } from './i18n';
 import { type PageKey, NOINDEX_PAGES, pagePath } from './routes';
 import { getDict } from '@/content';
 import { metaDesc } from '@/content/meta';
+import { COMPANY } from './company';
 
 export const SITE_NAME = 'Fintech Provider Hub';
 
@@ -50,7 +51,7 @@ export function pageMetadata(lang: Lang, page: PageKey): Metadata {
   };
 }
 
-/** PRD §10 JSON-LD: Organization + WebSite. TODO(Q1): add legalName and address once confirmed. */
+/** PRD §10 JSON-LD: Organization (with the legal entity and its registered address) + WebSite. */
 export function jsonLd(lang: Lang, description: string) {
   const org = `${SITE_URL}/#organization`;
   return {
@@ -60,6 +61,14 @@ export function jsonLd(lang: Lang, description: string) {
         '@type': 'Organization',
         '@id': org,
         name: SITE_NAME,
+        legalName: COMPANY.name,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'RM 10, Unit A, 7/F, Harbour Sky, 28 Sze Shan Street',
+          addressLocality: 'Yau Tong',
+          addressRegion: 'Hong Kong',
+          addressCountry: 'HK',
+        },
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/logo-512.png`,
         description,

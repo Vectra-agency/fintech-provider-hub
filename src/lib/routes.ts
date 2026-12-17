@@ -1,8 +1,10 @@
 import type { Lang } from './i18n';
+import type { ProductId } from '@/content/products';
 
 /**
- * PRD §5, updated 2026-12-17 for the 7-product portfolio. Key → path segment ('' = home).
- * Product keys equal ProductId (src/content/products.ts). Old /payments/ and /development/ → redirects in vercel.json.
+ * PRD §5, updated 2026-12-17 for the 7-product portfolio and the legal section. Key → path segment ('' = home).
+ * Product keys equal ProductId (src/content/products.ts), except products without a page (PRODUCTS_WITHOUT_PAGE).
+ * Old /payments/ and /development/ → redirects in vercel.json.
  */
 export const PAGES = {
   home: '',
@@ -11,21 +13,41 @@ export const PAGES = {
   qr: 'qr-payments',
   payouts: 'payouts',
   ramp: 'on-off-ramp',
-  aml: 'aml',
   whitelabel: 'white-label',
   build: 'build',
   projects: 'projects',
   about: 'about',
   contact: 'contact',
-  privacy: 'privacy',
+  // legal section (footer «Legal»), texts in src/content/legal/<lang>/<doc>.md
   terms: 'terms',
+  privacy: 'privacy',
+  amlPolicy: 'aml',
+  risk: 'risk',
+  refund: 'refund',
+  cookies: 'cookies',
 } as const;
 
 export type PageKey = keyof typeof PAGES;
 export const PAGE_KEYS = Object.keys(PAGES) as PageKey[];
 
-/** Pages served with noindex until legal review (PRD §6.9, Q8). */
-export const NOINDEX_PAGES: ReadonlySet<PageKey> = new Set(['privacy', 'terms']);
+/** The legal documents in footer order. */
+export const LEGAL_PAGES = ['terms', 'privacy', 'amlPolicy', 'risk', 'refund', 'cookies'] as const satisfies readonly PageKey[];
+export type LegalPageKey = (typeof LEGAL_PAGES)[number];
+
+/** Pages served with noindex until the owner's legal review (PRD §6.9, Q8). */
+export const NOINDEX_PAGES: ReadonlySet<PageKey> = new Set<PageKey>(LEGAL_PAGES);
+
+/**
+ * Products without a page of their own open the calculator with themselves ticked. AML API since
+ * 2026-12-17: its page is gone and /aml/ is the AML policy.
+ */
+export const PRODUCTS_WITHOUT_PAGE = ['aml'] as const satisfies readonly ProductId[];
+type ProductWithPage = Exclude<ProductId, (typeof PRODUCTS_WITHOUT_PAGE)[number]>;
+const hasPage = (id: ProductId): id is ProductWithPage => !(PRODUCTS_WITHOUT_PAGE as readonly ProductId[]).includes(id);
+
+export function productPath(lang: Lang, id: ProductId): string {
+  return hasPage(id) ? pagePath(lang, id) : `${pagePath(lang, 'build')}?product=${id}`;
+}
 
 /** Home-page anchors (PRD §5). */
 export type HomeAnchor = 'solutions' | 'cases';

@@ -1,8 +1,8 @@
 import { pageMetadata } from '@/lib/seo';
-import { AmlPage } from '@/views/AmlPage';
+import { LegalPage } from '@/views/LegalPage';
 
-export const metadata = pageMetadata('en', 'aml');
+export const metadata = pageMetadata('en', 'amlPolicy');
 
 export default function Page() {
-  return <AmlPage lang="en" />;
+  return <LegalPage lang="en" page="amlPolicy" />;
 }

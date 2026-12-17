@@ -1,8 +1,8 @@
 import { pageMetadata } from '@/lib/seo';
-import { PrivacyPage } from '@/views/PrivacyPage';
+import { LegalPage } from '@/views/LegalPage';
 
 export const metadata = pageMetadata('en', 'privacy');
 
 export default function Page() {
-  return <PrivacyPage lang="en" />;
+  return <LegalPage lang="en" page="privacy" />;
 }
