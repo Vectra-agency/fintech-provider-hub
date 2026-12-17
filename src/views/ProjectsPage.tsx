@@ -25,7 +25,7 @@ export function ProjectsPage({ lang }: { lang: Lang }) {
                     <h2 className="font-display text-3xl tracking-tight text-foreground lg:text-4xl">{name}</h2>
                     <p className="leading-relaxed text-muted-foreground">{desc}</p>
                   </div>
-                  <div className="gallery-phones br-ember">
+                  <div className="gallery-phones br-mint">
                     {screens.map((n) => (
                       <figure key={n} className="flex flex-col items-center gap-3">
                         <Phone name={n} lang={lang} s={0.46} fixed label={d.screens[n]} />

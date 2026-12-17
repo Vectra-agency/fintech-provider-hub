@@ -6,6 +6,7 @@ import { FrameLines } from '@/components/layout/FrameLines';
 import { LogoLockup } from '@/components/ui/Logo';
 import { NotFoundTitle } from '@/components/layout/NotFoundTitle';
 import { display } from '@/lib/fonts';
+import { DEFAULT_BRAND } from '@/lib/brand';
 import '@/styles/globals.css';
 
 
@@ -25,7 +26,7 @@ const LANG_BOOT = `try{var ru=/^\\/ru(\\/|$)/.test(location.pathname);var h=docu
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en" data-lang="en" className={display.variable} data-brand="ember">
+    <html lang="en" data-lang="en" className={display.variable} data-brand={DEFAULT_BRAND}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} />
       </head>

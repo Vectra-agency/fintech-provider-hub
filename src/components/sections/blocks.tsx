@@ -69,7 +69,7 @@ export function FeatureCard({ title, text }: { title: string; text: string }) {
 /** Brand-recolourable phones on a halo stage. */
 export function PhoneStage({ lang, names, s = 0.56, fixed }: { lang: Lang; names: readonly ScreenKey[]; s?: number; fixed?: boolean }) {
   return (
-    <div className={`phone-stage ${fixed ? 'br-ember' : 'brandable'}`}>
+    <div className={`phone-stage ${fixed ? 'br-mint' : 'brandable'}`}>
       <Phones names={names} lang={lang} s={s} fixed={fixed} />
     </div>
   );

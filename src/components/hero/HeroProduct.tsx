@@ -1,33 +1,30 @@
 import type { Lang } from '@/lib/i18n';
 import { ADDED } from '@/content/added-strings';
+import { SS } from '@/content/screens';
 import { AdminView } from '@/components/mockups/AdminShell';
-import { ParusPhone } from './ParusPhone';
+import { SCREENS } from '@/components/mockups/screens';
 
 /**
- * Home hero visual: the product first. Parus (our wallet, paruspay.com) home screen in front,
- * its admin panel further back in greyscale. Pure HTML/CSS, server-rendered, no JS and no video.
- * Sizes per breakpoint live in components.css (.hero-stage); one accessible label for the whole scene.
+ * Home hero visual: the product first. The wallet home screen (white-label-wallet design, YOURBRAND
+ * logo) in front, its admin panel further back in greyscale. Pure HTML/CSS, server-rendered, no JS
+ * and no video. The phone follows the brand switcher like every other mockup. Sizes per breakpoint
+ * live in components.css (.hero-stage, .hero-phone .pp-phone); one accessible label for the scene.
  */
 export function HeroProduct({ lang }: { lang: Lang }) {
-  const T = ADDED[lang].parus;
   return (
-    <div className="hero-stage" role="img" aria-label={T.label}>
+    <div className="hero-stage" role="img" aria-label={ADDED[lang].hero.label}>
       <div className="hero-admin" aria-hidden="true">
         <div className="hero-admin-in">
-          <AdminView
-            lang={lang}
-            decorative
-            url={null}
-            brand={`PARUS · ${T.admin}`}
-            logo={
-              // eslint-disable-next-line @next/next/no-img-element -- static export, tiny decorative asset
-              <img src="/media/parus/sail.png" alt="" width={19} height={24} />
-            }
-          />
+          <AdminView lang={lang} decorative url={null} />
         </div>
       </div>
-      <div className="hero-phone">
-        <ParusPhone lang={lang} />
+      <div className="hero-phone brandable">
+        <div className="pp-phone" aria-hidden="true">
+          <div className="phone-in">
+            <span className="island" />
+            <div className="scr" dangerouslySetInnerHTML={{ __html: SCREENS.wallet(SS[lang], lang) }} />
+          </div>
+        </div>
       </div>
     </div>
   );

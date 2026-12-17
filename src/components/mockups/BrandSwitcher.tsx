@@ -5,7 +5,8 @@ import { BRANDS, BRAND_KEY, DEFAULT_BRAND, type Brand } from '@/lib/brand';
 import { writeLS } from '@/lib/storage';
 import { track } from '@/lib/analytics';
 
-const SWATCH: Record<Brand, string> = { ember: '#F04800', ocean: '#2F6BFF', mint: '#0E9F6E', iris: '#7C3AED' };
+// The brand accent of each wallet palette (--wbr in mockups.css).
+const SWATCH: Record<Brand, string> = { mint: '#58B779', ember: '#FF8A4C', ocean: '#6E9BFF', iris: '#A98EFA' };
 
 // <html data-brand> is the single source of truth (set before paint by the head script), so several
 // switchers on one page stay in sync.

@@ -12,7 +12,7 @@ for (const lang of LANGS) {
       await p.goto(path);
       // Text inside the product mockups is part of an image (role="img", WCAG 1.4.3 exception) and the
       // screens' own colours must stay as designed (PRD §4.3.3) — so they're excluded from contrast only.
-      // The home hero scene (Parus phone + admin panel dimmed to greyscale on purpose) is one role="img".
+      // The home hero scene (wallet phone + admin panel dimmed to greyscale on purpose) is one role="img".
       const results = await new AxeBuilder({ page: p })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .exclude('.phone .scr')

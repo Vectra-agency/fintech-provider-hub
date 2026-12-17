@@ -59,16 +59,16 @@ src/app/(en)/              English routes at the root (route group, own root lay
 src/app/ru/                Russian routes under /ru/ (own root layout)
 src/app/global-not-found.tsx  one static 404 for both languages (/ru/… → RU, else EN)
 src/views/                 page components shared by both route trees (<WalletPage lang="en" /> …)
-src/content/               en.ts, ru.ts (site copy), screens.ts (SS), admin.ts (ADM), types.ts,
+src/content/               en.ts, ru.ts (site copy), screens.ts (SS) + wallet-strings.ts (WS): phone copy, admin.ts (ADM), types.ts,
                            meta.ts (metaDesc), added-strings.ts (UI strings not in the prototype),
                            products.ts (portfolio ids, calculator options, request validation/text; no @/ imports)
 functions/api/lead.ts      POST /api/lead: calculator request → Telegram chat (+ optional CRM webhook)
 src/components/
   layout/                  SiteLayout (document shell), Header (island), Footer, FrameLines, SkipLink, RevealObserver, AnalyticsListener
-  hero/                    HeroProduct: Parus home screen (ParusPhone) in front of its admin panel (greyscale)
+  hero/                    HeroProduct: the wallet home screen (YOURBRAND) in front of its admin panel (greyscale)
   patterns/                PageHero (P1b), ShowcaseTabs (P4), Marquee (P2), Configurator (calculator island)
   sections/                home sections, LeadSection, shared blocks, StackPipeline
-  mockups/                 Phone + screens (prototype HTML builders), widgets, AdminShell, ScaleToFit, BrandSwitcher
+  mockups/                 Phone + screens (white-label-wallet screens as HTML builders), widgets, AdminShell, ScaleToFit, BrandSwitcher
   ui/                      Button, TwoPartHeading, Pill, Frame, Bits, icons, Logo
 src/styles/                tokens.css (from the reference), globals/chrome/components/mockups.css
 public/_headers            security headers, CSP, noindex on *.pages.dev
@@ -81,7 +81,8 @@ tests/                     Playwright: smoke, navigation, home, calculator, lead
 
 - Portfolio (2026-12-17): the four solutions of the PRD became the owner's seven products, each with its own page; the home page lists them and the audience cases ("Who it's for"), and the feature bento is gone (its claims, e.g. "physical cards planned", no longer held). The calculator replaces the topic-chip lead block, and the site now has one server endpoint (PRD §3 said "no forms, no backend"); the Privacy Policy says what the calculator collects. EN states the same facts as RU, Russia and SBP included (PRD §8 kept RUB/SBP in RU only). No prices are shown: every product says "individual terms".
 
-- Home hero (2026-11-19): the reference's abstract canvas loop is gone. The hero shows the product: the Parus wallet home screen (paruspay.com, our product) in a phone in front, its admin panel behind in greyscale. Pure HTML/CSS, no video, so Q9 (footage licence) no longer applies. Inner pages have a plain dark hero.
+- Home hero (2026-11-19): the reference's abstract canvas loop is gone. The hero shows the product: the wallet home screen in a phone in front, its admin panel behind in greyscale. Pure HTML/CSS, no video, so Q9 (footage licence) no longer applies. Inner pages have a plain dark hero.
+- Phone mockups (2026-12-17): every wallet screen, the hero included, is drawn after the white-label-wallet app (dark theme, aurora backdrop, white action discs, floating tab bar), with the placeholder logo YOURBRAND instead of the client's. The brand switcher recolours the aurora, the card art and the accent; the default palette is the wallet's own green. The prototype's light glass screens and the Parus hero phone are gone.
 - Copy (2026-11-19): the dictionaries are no longer verbatim prototype text; the owner edits them directly. Status pills (Included / Via partner / Add-on), solution-card tags and the "demo data" notes under mockups are removed; partner dependency is stated in the copy and the footer disclaimer, demo data in the Terms. Hong Kong is mentioned only in the footer and on the legal pages; Russian says "панель управления", not "админка".
 - Frames: the reference's double hairlines (outer ring + inner card, paired page-frame lines, two-line section dividers) are reduced to one line. Action buttons keep theirs.
 - URL scheme (decided 2026-11-14, replaces PRD §5): English at the root without a prefix, Russian under `/ru/`; no `Accept-Language` redirect on `/`, so the Pages Function is gone. `x-default` points to the English page. Two root layouts (`(en)` and `ru`), so switching languages is a full page load.

@@ -17,12 +17,12 @@ import { AdminShell } from '@/components/mockups/AdminShell';
 
 const text = (h: string | readonly [string, string]) => (typeof h === 'string' ? h : h.join(' '));
 
-/** 1. P1 — hero: copy + CTAs on the left, the product (Parus phone over its admin panel) on the right; specs below. */
+/** 1. P1 — hero: copy + CTAs on the left, the product (wallet phone over its admin panel) on the right; specs below. */
 export function HomeHero({ lang }: { lang: Lang }) {
   const H = getDict(lang).home;
   return (
     <section className="home-hero">
-      <div className="hero-bg" aria-hidden="true" />
+      <div className="hero-bg brandable" aria-hidden="true" />
       <div className="section-inner relative z-10 pt-28 pb-10 sm:pt-32 lg:pt-36">
         <div className="hero-grid">
           <div className="flex flex-col items-start">
@@ -281,7 +281,7 @@ export function HomeProjects({ lang }: { lang: Lang }) {
                 <ArrowIcon />
               </Link>
             </div>
-            <div className="phone-stage br-ember py-4">
+            <div className="phone-stage br-mint py-4">
               <Phones names={['cards', 'wallet']} lang={lang} s={0.5} fixed />
             </div>
           </div>

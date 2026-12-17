@@ -36,7 +36,7 @@ export function AdminShell({ lang }: { lang: Lang }) {
 
 /**
  * The admin panel at its design size (ADMIN_W × ADMIN_H), no scaling. `brand`/`logo` replace the
- * "Your Brand" sidebar mark (home hero shows Parus); `url: null` hides the address bar text.
+ * "Your Brand" sidebar mark; `url: null` hides the address bar text.
  */
 export function AdminView({ lang, brand, logo, url, decorative }: { lang: Lang; brand?: string; logo?: ReactNode; url?: string | null; decorative?: boolean }) {
   const A = ADM[lang];

@@ -1,7 +1,8 @@
 /** Brand palettes for mockups only (PRD §4.3.3, §7.5). */
-export const BRANDS = ['ember', 'ocean', 'mint', 'iris'] as const;
+export const BRANDS = ['mint', 'ember', 'ocean', 'iris'] as const;
 export type Brand = (typeof BRANDS)[number];
-export const DEFAULT_BRAND: Brand = 'ember';
+// The white-label-wallet's own green; the others show how a client's colours would look.
+export const DEFAULT_BRAND: Brand = 'mint';
 export const BRAND_KEY = 'fph-brand';
 
 /** Inline <head> script: applies the stored palette before first paint (no colour flash). */

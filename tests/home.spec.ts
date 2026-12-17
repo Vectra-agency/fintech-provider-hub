@@ -3,6 +3,7 @@ import { getDict } from '../src/content';
 import { PAGE_KEYS, pagePath } from '../src/lib/routes';
 import { LANGS } from '../src/lib/i18n';
 import { ADDED } from '../src/content/added-strings';
+import { WS } from '../src/content/wallet-strings';
 
 const en = getDict('en');
 const dataLayer = (page: Page) => page.evaluate(() => (window.dataLayer ?? []) as Record<string, unknown>[]);
@@ -12,13 +13,13 @@ test.beforeEach(async ({ context }) => {
   await context.route(/https:\/\/t\.me\/.*/, (r) => r.fulfill({ status: 200, body: 'telegram' }));
 });
 
-// Hero shows the product (Parus phone over its admin panel) in the first viewport — no video.
+// Hero shows the product (the wallet phone over its admin panel) in the first viewport — no video.
 test.describe('hero product', () => {
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-    test(`Parus screen is visible above the fold at ${width}px`, async ({ page }) => {
+    test(`wallet screen is visible above the fold at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const scene = page.locator('.home-hero').getByRole('img', { name: ADDED.en.parus.label });
+      const scene = page.locator('.home-hero').getByRole('img', { name: ADDED.en.hero.label });
       await expect(scene).toBeVisible();
       const top = await page.locator('.home-hero .pp-phone').evaluate((el) => el.getBoundingClientRect().top);
       expect(top).toBeLessThan(height - 120);
@@ -28,8 +29,8 @@ test.describe('hero product', () => {
 
   test('Russian hero is localised', async ({ page }) => {
     await page.goto('/ru/');
-    await expect(page.locator('.home-hero').getByRole('img', { name: ADDED.ru.parus.label })).toBeVisible();
-    await expect(page.locator('.home-hero .pp-scr')).toContainText(ADDED.ru.parus.total);
+    await expect(page.locator('.home-hero').getByRole('img', { name: ADDED.ru.hero.label })).toBeVisible();
+    await expect(page.locator('.home-hero .scr')).toContainText(WS.ru.balanceLabel);
   });
 });
 
@@ -84,16 +85,16 @@ test('showcase tabs: mouse and keyboard', async ({ page }) => {
 test('brand switcher recolours mockups, persists across pages, no flash', async ({ page }) => {
   await page.goto('/');
   const phone = page.locator('.phone.brandable').first();
-  const b1 = () => phone.evaluate((el) => getComputedStyle(el).getPropertyValue('--b1').trim().toUpperCase());
-  expect(await b1()).toBe('#F04800');
+  const accent = () => phone.evaluate((el) => getComputedStyle(el).getPropertyValue('--wbr').trim().toUpperCase());
+  expect(await accent()).toBe('#58B779');
   await page.getByRole('button', { name: en.home.brands.ocean }).first().click();
   await expect(page.locator('html')).toHaveAttribute('data-brand', 'ocean');
-  expect(await b1()).toBe('#2F6BFF');
+  expect(await accent()).toBe('#6E9BFF');
   await expect(page.getByRole('button', { name: en.home.brands.ocean }).first()).toHaveAttribute('aria-pressed', 'true');
   expect((await dataLayer(page)).some((e) => e.event === 'brand_preview' && e.brand === 'ocean')).toBe(true);
 
-  // fixed (Projects teaser) mockups keep ember
-  expect(await page.locator('.phone.br-ember').first().evaluate((el) => getComputedStyle(el).getPropertyValue('--b1').trim().toUpperCase())).toBe('#F04800');
+  // fixed (Projects teaser) mockups keep the wallet's own green
+  expect(await page.locator('.phone.br-mint').first().evaluate((el) => getComputedStyle(el).getPropertyValue('--wbr').trim().toUpperCase())).toBe('#58B779');
 
   // next page: palette applied by the head script, before React hydrates (no colour flash)
   await page.addInitScript(() => {

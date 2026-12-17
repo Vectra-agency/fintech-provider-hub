@@ -6,9 +6,9 @@ import { getDict } from '@/content';
 import { SCREENS } from './screens';
 
 /**
- * PRD §7.3 — phone mockup: server-rendered HTML/CSS screen, scaled by `--s` (no JS).
+ * PRD §7.3 — phone mockup: a white-label-wallet screen in server-rendered HTML/CSS, scaled by `--s` (no JS).
  * role="img" + aria-label with the screen name; everything inside is aria-hidden.
- * `fixed` mockups keep the ember palette (Projects teaser); others follow the brand switch.
+ * `fixed` mockups keep the wallet's own green palette (Projects); others follow the brand switch.
  */
 export function Phone({
   name,
@@ -25,7 +25,7 @@ export function Phone({
 }) {
   const aria = label ?? getDict(lang).screens[name] ?? name;
   return (
-    <div className={`phone ${fixed ? 'br-ember' : 'brandable'}`} style={{ '--s': s } as CSSProperties} role="img" aria-label={aria}>
+    <div className={`phone ${fixed ? 'br-mint' : 'brandable'}`} style={{ '--s': s } as CSSProperties} role="img" aria-label={aria}>
       <div className="phone-in" aria-hidden="true">
         <span className="island" />
         <div className="scr" dangerouslySetInnerHTML={{ __html: SCREENS[name](SS[lang], lang) }} />
