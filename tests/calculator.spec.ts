@@ -86,7 +86,7 @@ test('full flow: business → products → details → request, sent through /ap
 test('without the bot configured the request is handed over to Telegram', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only in Playwright');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  // wrangler pages dev serves functions/api/lead.ts without TG_* secrets → 503 → fallback
+  // scripts/serve.ts runs src/server/lead.ts without TG_* settings → 503 → fallback
   await page.goto('/cards/');
   const C = en.calc;
   const calc = calcOf(page);

@@ -1,6 +1,6 @@
 /**
- * Product portfolio and calculator data shared by the site and the lead function (functions/api/lead.ts).
- * Self-contained on purpose: no `@/` imports, so Cloudflare's bundler can import it with a relative path.
+ * Product portfolio and calculator data shared by the site and the lead handler (src/server/lead.ts, served as api/lead.ts).
+ * Self-contained on purpose: no `@/` imports, so the Vercel Function (api/lead.ts) and scripts can import it by relative path.
  *
  * Product page copy lives in en.ts / ru.ts; here only what the calculator and the request need:
  * ids, names, business types, recommendations, option groups, volume ranges, validation and the request text.

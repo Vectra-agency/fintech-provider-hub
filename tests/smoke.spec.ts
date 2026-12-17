@@ -13,10 +13,10 @@ test.describe('locale roots', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
-  test('old /en/ URLs redirect permanently to the unprefixed pages', async ({ request }) => {
+  test('old /en/ URLs redirect permanently to the unprefixed pages (vercel.json)', async ({ request }) => {
     for (const [from, to] of [['/en/', '/'], ['/en', '/'], ['/en/wallet/', '/wallet/'], ['/en/about/', '/about/'], ['/en/payments/', '/payouts/']] as const) {
       const res = await request.get(from, { maxRedirects: 0 });
-      expect(res.status(), from).toBe(301);
+      expect(res.status(), from).toBe(308); // Vercel `permanent: true`
       expect(new URL(res.headers()['location']!, 'http://x').pathname, from).toBe(to);
     }
   });
@@ -29,7 +29,7 @@ test.describe('locale roots', () => {
       ['/ru/development/', '/ru/white-label/'],
     ] as const) {
       const res = await request.get(from, { maxRedirects: 0 });
-      expect(res.status(), from).toBe(301);
+      expect(res.status(), from).toBe(308); // Vercel `permanent: true`
       expect(new URL(res.headers()['location']!, 'http://x').pathname, from).toBe(to);
     }
   });

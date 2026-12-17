@@ -51,7 +51,7 @@ const getServerSearch = () => '';
 
 /**
  * Calculator ("Build your fintech solution"): business → products → details → request.
- * The request goes to /api/lead (Cloudflare Pages Function → Telegram). If that fails or isn't configured,
+ * The request goes to /api/lead (Vercel Function → the team's Telegram group). If that fails or isn't configured,
  * the visitor gets the request text to copy and send to us on Telegram (PRD §7.6 fallback).
  */
 export function Configurator({ lang, labels: L, products, privacyHref, initialProduct, readQuery }: ConfiguratorProps) {

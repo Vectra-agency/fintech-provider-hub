@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { onRequestPost, type Env } from '../functions/api/lead';
+import { handleLead as onRequestPost, type Env } from '../src/server/lead';
 
-// The Pages Function behind the calculator, called directly with a stubbed fetch (no browser, no network).
+// The request handler behind /api/lead (Vercel Function api/lead.ts), called directly with a stubbed fetch.
 const ORIGIN = 'https://site.test';
 const VALID = {
   lang: 'en',
@@ -44,6 +44,11 @@ test.describe('POST /api/lead', () => {
     const res = await onRequestPost({ request: req(VALID), env: {} });
     expect(res.status).toBe(503);
     expect(calls).toHaveLength(0);
+  });
+
+  test('only POST', async () => {
+    const res = await onRequestPost({ request: new Request(`${ORIGIN}/api/lead`), env: ENV });
+    expect(res.status).toBe(405);
   });
 
   test('rejects other origins, wrong content type, bad JSON and incomplete requests', async () => {

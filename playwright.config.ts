@@ -12,9 +12,9 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
   },
-  // Serves out/ with _redirects/_headers exactly like Cloudflare Pages does.
+  // Serves out/ with the vercel.json redirects/headers and /api/lead, the way Vercel does (scripts/serve.ts).
   webServer: {
-    command: `pnpm exec wrangler pages dev out --port ${PORT} --ip 127.0.0.1 --log-level warn`,
+    command: `pnpm exec tsx scripts/serve.ts --port ${PORT}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

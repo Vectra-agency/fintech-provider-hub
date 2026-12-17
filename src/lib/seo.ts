@@ -6,8 +6,15 @@ import { metaDesc } from '@/content/meta';
 
 export const SITE_NAME = 'Fintech Provider Hub';
 
-/** TODO(Q3): production domain. CI sets NEXT_PUBLIC_SITE_URL; the fallback is only for local/preview builds. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://fintech-provider-hub.pages.dev').replace(/\/$/, '');
+/**
+ * Canonical/hreflang/sitemap/OG base. TODO(Q3): set NEXT_PUBLIC_SITE_URL to the real domain at launch.
+ * Until then Vercel builds use the project's production domain (system env VERCEL_PROJECT_PRODUCTION_URL).
+ */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+  'https://fintech-provider-hub.vercel.app'
+).replace(/\/$/, '');
 
 export function pageTitle(lang: Lang, page: PageKey): string {
   const d = getDict(lang);

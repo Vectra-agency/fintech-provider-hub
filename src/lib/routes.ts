@@ -2,7 +2,7 @@ import type { Lang } from './i18n';
 
 /**
  * PRD §5, updated 2026-12-17 for the 7-product portfolio. Key → path segment ('' = home).
- * Product keys equal ProductId (src/content/products.ts). Old /payments/ and /development/ → public/_redirects.
+ * Product keys equal ProductId (src/content/products.ts). Old /payments/ and /development/ → redirects in vercel.json.
  */
 export const PAGES = {
   home: '',

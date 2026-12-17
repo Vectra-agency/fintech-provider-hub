@@ -1,7 +1,7 @@
 /**
  * TODO(Q2): provider is not chosen yet. Both candidates (cookie-free) are supported through their
  * HTTP APIs — no third-party script is loaded, so CSP stays `script-src 'self'` and only `connect-src`
- * gets the analytics origin (added to out/_headers by scripts/finalize-headers.ts).
+ * gets the analytics origin (add it to connect-src in vercel.json; scripts/check-headers.ts fails the build otherwise).
  *
  *   NEXT_PUBLIC_ANALYTICS_PROVIDER = plausible | umami        (unset → dataLayer only)
  *   NEXT_PUBLIC_ANALYTICS_ENDPOINT = https://plausible.io | https://<umami-host>

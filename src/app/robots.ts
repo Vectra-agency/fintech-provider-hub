@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/seo';
 
 export const dynamic = 'force-static';
 
-// Preview deployments (*.pages.dev) additionally get X-Robots-Tag: noindex from public/_headers.
+// *.vercel.app (previews and the pre-launch production domain) additionally get X-Robots-Tag: noindex from vercel.json.
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [{ userAgent: '*', allow: '/' }],
