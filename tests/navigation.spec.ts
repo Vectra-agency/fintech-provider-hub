@@ -40,11 +40,11 @@ test.describe('language switch', () => {
   });
 
   test('keeps the home anchor', async ({ page }) => {
-    await page.goto('/ru/#features');
+    await page.goto('/ru/#cases');
     const link = page.locator('header .lang-switch a');
-    await expect(link).toHaveAttribute('href', '/#features');
+    await expect(link).toHaveAttribute('href', '/#cases');
     await link.click();
-    await expect(page).toHaveURL(/:\d+\/#features$/);
+    await expect(page).toHaveURL(/:\d+\/#cases$/);
   });
 });
 
@@ -89,7 +89,8 @@ test('solutions dropdown works from the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
   const panel = page.locator(`#${await btn.getAttribute('aria-controls')}`);
-  await expect(panel.getByRole('link')).toHaveCount(4);
+  // 7 products + the calculator
+  await expect(panel.getByRole('link')).toHaveCount(getDict('en').sol.length + 1);
   await page.keyboard.press('Escape');
   await expect(btn).toHaveAttribute('aria-expanded', 'false');
   await expect(btn).toBeFocused();

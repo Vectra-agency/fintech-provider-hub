@@ -41,7 +41,7 @@ export function ProjectsPage({ lang }: { lang: Lang }) {
         <p className="mt-6 text-sm text-white/55">{P.note}</p>
       </Section>
 
-      <LeadSection lang={lang} topic={0} />
+      <LeadSection lang={lang} />
     </main>
   );
 }

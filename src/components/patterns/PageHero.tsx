@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
-import { tgUrl } from '@/lib/i18n';
 
 /**
  * P1b — short hero for inner pages (PRD §6.0): plain dark background with a soft top light.
- * Eyebrow, H1, sub, optional Telegram CTA, optional visual.
+ * Eyebrow, H1, sub, optional CTA (to the calculator at the bottom of the page by default), optional visual.
  */
 export function PageHero({
   eyebrow,
   h1,
   sub,
   cta,
+  ctaHref = '#lead',
   visual,
   children,
 }: {
@@ -18,6 +18,8 @@ export function PageHero({
   h1: string;
   sub?: string;
   cta?: string;
+  /** '#lead' = the calculator section of the same page; a t.me link opens Telegram */
+  ctaHref?: string;
   visual?: ReactNode;
   children?: ReactNode;
 }) {
@@ -33,7 +35,13 @@ export function PageHero({
           {sub && <p className="hero-in mt-6 text-base leading-relaxed text-white/75 sm:text-lg [--hero-in-delay:150ms]">{sub}</p>}
           {cta && (
             <div className="hero-in mt-9 [--hero-in-delay:200ms]">
-              <Button href={tgUrl()} variant="solid" data-ev="request_demo" data-placement="page_hero">
+              <Button
+                href={ctaHref}
+                variant="solid"
+                icon={ctaHref.startsWith('#') ? 'arrow' : undefined}
+                data-ev={ctaHref.startsWith('https://t.me/') ? 'request_demo' : 'calc_open'}
+                data-placement="page_hero"
+              >
                 {cta}
               </Button>
             </div>

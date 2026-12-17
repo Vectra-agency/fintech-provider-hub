@@ -13,7 +13,12 @@ export type AnalyticsEvent =
   | 'contact_click'
   | 'lang_switch'
   | 'brand_preview'
-  | 'tab_select';
+  | 'tab_select'
+  // calculator funnel: CTA to it → business picked → step reached → request sent or handed to Telegram
+  | 'calc_open'
+  | 'calc_business'
+  | 'calc_step'
+  | 'calc_submit';
 
 type Props = Record<string, string | number | boolean | undefined>;
 type Adapter = (event: AnalyticsEvent, props: Props) => void;

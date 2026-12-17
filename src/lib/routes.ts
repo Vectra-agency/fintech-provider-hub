@@ -1,12 +1,19 @@
 import type { Lang } from './i18n';
 
-/** PRD §5. Key → path segment ('' = home). */
+/**
+ * PRD §5, updated 2026-12-17 for the 7-product portfolio. Key → path segment ('' = home).
+ * Product keys equal ProductId (src/content/products.ts). Old /payments/ and /development/ → public/_redirects.
+ */
 export const PAGES = {
   home: '',
   wallet: 'wallet',
   cards: 'cards',
-  payments: 'payments',
-  development: 'development',
+  qr: 'qr-payments',
+  payouts: 'payouts',
+  ramp: 'on-off-ramp',
+  aml: 'aml',
+  whitelabel: 'white-label',
+  build: 'build',
   projects: 'projects',
   about: 'about',
   contact: 'contact',
@@ -21,7 +28,7 @@ export const PAGE_KEYS = Object.keys(PAGES) as PageKey[];
 export const NOINDEX_PAGES: ReadonlySet<PageKey> = new Set(['privacy', 'terms']);
 
 /** Home-page anchors (PRD §5). */
-export type HomeAnchor = 'solutions' | 'features';
+export type HomeAnchor = 'solutions' | 'cases';
 
 /** English is the default locale at the root without a prefix; Russian lives under /ru/. */
 export const LANG_PREFIX: Record<Lang, string> = { en: '', ru: '/ru' };

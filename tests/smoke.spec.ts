@@ -14,7 +14,20 @@ test.describe('locale roots', () => {
   });
 
   test('old /en/ URLs redirect permanently to the unprefixed pages', async ({ request }) => {
-    for (const [from, to] of [['/en/', '/'], ['/en', '/'], ['/en/wallet/', '/wallet/'], ['/en/about/', '/about/']] as const) {
+    for (const [from, to] of [['/en/', '/'], ['/en', '/'], ['/en/wallet/', '/wallet/'], ['/en/about/', '/about/'], ['/en/payments/', '/payouts/']] as const) {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status(), from).toBe(301);
+      expect(new URL(res.headers()['location']!, 'http://x').pathname, from).toBe(to);
+    }
+  });
+
+  test('old solution pages redirect permanently to their successors', async ({ request }) => {
+    for (const [from, to] of [
+      ['/payments/', '/payouts/'],
+      ['/development/', '/white-label/'],
+      ['/ru/payments/', '/ru/payouts/'],
+      ['/ru/development/', '/ru/white-label/'],
+    ] as const) {
       const res = await request.get(from, { maxRedirects: 0 });
       expect(res.status(), from).toBe(301);
       expect(new URL(res.headers()['location']!, 'http://x').pathname, from).toBe(to);

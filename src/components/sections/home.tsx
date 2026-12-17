@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
-import { tgUrl } from '@/lib/i18n';
+import { RECOMMENDED } from '@/content/products';
 import { pagePath } from '@/lib/routes';
 import { getDict } from '@/content';
 import { HeroProduct } from '@/components/hero/HeroProduct';
@@ -14,8 +14,6 @@ import { ShowcaseTabs } from '@/components/patterns/ShowcaseTabs';
 import { Phones } from '@/components/mockups/Phone';
 import { BrandSwitcher } from '@/components/mockups/BrandSwitcher';
 import { AdminShell } from '@/components/mockups/AdminShell';
-import { MiniWidget } from '@/components/mockups/MiniWidget';
-import type { WidgetKind } from '@/components/mockups/widgets';
 
 const text = (h: string | readonly [string, string]) => (typeof h === 'string' ? h : h.join(' '));
 
@@ -32,11 +30,11 @@ export function HomeHero({ lang }: { lang: Lang }) {
             <TwoPartHeading as="h1" text={H.h1} className="heading-1 hero-in mt-6 [--hero-in-delay:60ms]" second="gradient" />
             <p className="hero-sub hero-in [--hero-in-delay:150ms]">{H.sub}</p>
             <div className="hero-in mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row [--hero-in-delay:200ms]">
-              <Button href={tgUrl()} variant="solid" data-ev="request_demo" data-placement="hero">
-                {H.cta2}
+              <Button href={pagePath(lang, 'build')} variant="solid" icon="arrow" data-ev="calc_open" data-placement="hero">
+                {H.cta1}
               </Button>
               <Button href={pagePath(lang, 'home', 'solutions')} variant="outline" data-ev="explore_solutions">
-                {H.cta1}
+                {H.cta2}
               </Button>
             </div>
           </div>
@@ -57,10 +55,10 @@ export function HomeHero({ lang }: { lang: Lang }) {
   );
 }
 
-/** 2. P2 — text-only strip: USDT networks + feature names (no logos, PRD §6.1). */
+/** 2. P2 — text-only strip: product names + wallet networks (no logos, PRD §6.1). */
 export function HomeMarquee({ lang }: { lang: Lang }) {
-  const H = getDict(lang).home;
-  const items = ['TRC-20', 'TON', 'ERC-20', 'BEP-20', 'Solana', ...H.features.items.map(([name]) => name)];
+  const d = getDict(lang);
+  const items = [...d.sol.map((s) => s.name), 'TRC-20', 'TON', 'ERC-20', 'BEP-20', 'Solana', 'Visa', 'Mastercard', 'Alipay', 'WeChat'];
   return (
     <div className="border-y border-white/[0.09] bg-black py-6">
       <Marquee items={items} />
@@ -103,7 +101,10 @@ export function HomeShowcase({ lang }: { lang: Lang }) {
   );
 }
 
-/** 4. P7 — solution columns; Wallet (Core product) is the highlighted column. */
+/**
+ * P7 — the 7 products. Wallet Infrastructure API (the base product) is the wide highlighted card;
+ * xl: 4 columns, 2 rows (wallet spans 2). Each card: icon, name, short line, the portfolio points, terms, link.
+ */
 export function HomeSolutions({ lang }: { lang: Lang }) {
   const d = getDict(lang);
   const S = d.home.solutions;
@@ -111,16 +112,23 @@ export function HomeSolutions({ lang }: { lang: Lang }) {
     <section id="solutions" className="section" aria-labelledby="solutions-h">
       <div className="section-inner">
         <SectionHead heading={S.h2} sub={S.sub} id="solutions-h" />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="products-grid">
           {d.sol.map((s, i) => {
             const featured = s.id === 'wallet';
             return (
-              <article key={s.id} className={`plan${featured ? ' is-featured' : ''}`} data-reveal="sm" style={{ ['--reveal-delay' as string]: `${i * 80}ms` }}>
+              <article
+                key={s.id}
+                className={`plan${featured ? ' is-featured products-wide' : ''}`}
+                data-reveal="sm"
+                style={{ ['--reveal-delay' as string]: `${(i % 4) * 80}ms` }}
+              >
                 <div className="plan-top">
                   <SolutionIcon id={s.id} size={22} className={featured ? 'text-white/80' : 'text-white/50'} />
                   <h3 className="plan-name">{s.name}</h3>
                   <p className="plan-desc">{s.short}</p>
-                  <Button href={pagePath(lang, s.id)} variant={featured ? 'outline' : 'ghost'} icon="arrow" className="mt-auto w-full normal-case">
+                  <Checks items={s.pts} className={`product-pts${featured ? ' is-cols' : ''}`} />
+                  <p className="product-terms">{s.terms}</p>
+                  <Button href={pagePath(lang, s.id)} variant={featured ? 'outline' : 'ghost'} icon="arrow" className="w-full normal-case">
                     {S.more}
                     {/* descriptive link text for AT/SEO without changing the visible copy */}
                     <span className="sr-only">: {s.name}</span>
@@ -135,32 +143,48 @@ export function HomeSolutions({ lang }: { lang: Lang }) {
   );
 }
 
-const WIDGET_FOR: Partial<Record<number, WidgetKind>> = { 0: 'networks', 1: 'freeze', 4: 'quote', 5: 'username' };
-
-/** 5. P5 — bento of the 8 features; 4 large cards carry mini-widgets. */
-export function HomeFeatures({ lang }: { lang: Lang }) {
+/**
+ * Audience cases (owner's texts): one row per type of business with the products the calculator
+ * recommends for it and a link to /build/ with that business preselected.
+ */
+export function HomeCases({ lang }: { lang: Lang }) {
   const d = getDict(lang);
-  const F = d.home.features;
+  const C = d.home.cases;
+  const names = Object.fromEntries(d.sol.map((s) => [s.id, s.name]));
   return (
-    <section id="features" className="section" aria-labelledby="features-h">
+    <section id="cases" className="section" aria-labelledby="cases-h">
       <div className="section-inner">
-        <SectionHead heading={F.h2} sub={F.sub} id="features-h" />
-        <div className="bento">
-          {F.items.map(([name, desc], i) => {
-            const widget = WIDGET_FOR[i];
-            return (
-              <article key={name} className={`card bento-card${widget ? ' is-large' : ''}`} data-reveal="sm">
-                {widget && (
-                  <div className="bento-visual brandable">
-                    <MiniWidget kind={widget} lang={lang} />
-                  </div>
-                )}
-                <h3 className="card-title">{name}</h3>
-                <p className="card-text">{desc}</p>
-              </article>
-            );
-          })}
-        </div>
+        <SectionHead heading={C.h2} sub={C.sub} id="cases-h" />
+        <ul className="cases">
+          {C.items.map((c) => (
+            <li key={c.id} className="case" data-reveal="sm">
+              <h3 className="case-title">{c.title}</h3>
+              <div className="flex flex-col gap-3">
+                <p className="case-text">{c.text}</p>
+                <p className="case-fits">
+                  {C.fits}:{' '}
+                  {RECOMMENDED[c.id].map((id, j) => (
+                    <span key={id}>
+                      {j > 0 && ' · '}
+                      <Link href={pagePath(lang, id)}>{names[id]}</Link>
+                    </span>
+                  ))}
+                </p>
+              </div>
+              <Link
+                href={`${pagePath(lang, 'build')}?business=${c.id}`}
+                className="arrow-link case-cta"
+                data-ev="calc_open"
+                data-placement="cases"
+                data-business={c.id}
+              >
+                {C.cta}
+                <span className="sr-only">: {c.title}</span>
+                <ArrowIcon />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

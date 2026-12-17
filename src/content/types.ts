@@ -1,11 +1,11 @@
 /**
- * Shape of the site copy. Explicit (not `typeof en`) because EN and RU legitimately differ:
- * RU has the RUB/SBP payout screen (`wdRub`) and different list lengths (PRD §8).
- * Both dictionaries are checked with `satisfies Dict`.
+ * Shape of the site copy. Explicit (not `typeof en`) because EN and RU may legitimately differ
+ * in list lengths. Both dictionaries are checked with `satisfies Dict`.
  */
 import type { HeadingText } from '@/components/ui/TwoPartHeading';
+import type { BusinessId, ProductId } from './products';
 
-export type SolutionId = 'wallet' | 'cards' | 'payments' | 'development';
+export type { BusinessId, ProductId } from './products';
 export type ScreenKey = 'wallet' | 'deposit' | 'issue' | 'setup' | 'cards' | 'freeze' | 'wdUsdt' | 'wdAlipay' | 'wdRub';
 export type BrandKey = 'ember' | 'ocean' | 'mint' | 'iris';
 
@@ -18,13 +18,28 @@ type Screens = readonly ScreenKey[];
 type PageHero = { eyebrow: Str; h1: Str; sub: Str };
 type DocPage = { eyebrow: Str; h1: Str; draft: Str; updated: Str; s: Pairs };
 
+/** Every product page: hero, "what's included" cards, who it fits, terms. */
+type ProductPage = PageHero & {
+  cta: Str;
+  incH: Str;
+  inc: Pairs;
+  fitH: Str;
+  fit: List;
+  termsH: Str;
+  terms: Str;
+};
+
+export type MetaKey =
+  | 'home' | ProductId | 'build' | 'projects' | 'about' | 'contact' | 'privacy' | 'terms' | '404';
+
 export interface Dict {
   langName: Str;
   otherName: Str;
-  screens: Record<Exclude<ScreenKey, 'wdRub'>, Str> & { wdRub?: Str };
-  meta: Record<'home' | 'wallet' | 'cards' | 'payments' | 'development' | 'projects' | 'about' | 'contact' | 'privacy' | 'terms' | '404', Str>;
-  nav: Record<'solutions' | 'features' | 'projects' | 'about' | 'contact' | 'demo' | 'menu' | 'close' | 'skip', Str>;
-  sol: readonly { id: SolutionId; name: Str; short: Str }[];
+  screens: Record<ScreenKey, Str>;
+  meta: Record<MetaKey, Str>;
+  nav: Record<'solutions' | 'cases' | 'projects' | 'about' | 'contact' | 'build' | 'menu' | 'close' | 'skip', Str>;
+  /** the product portfolio, in portfolio order */
+  sol: readonly { id: ProductId; name: Str; short: Str; pts: List; terms: Str }[];
   home: {
     eyebrow: Str;
     h1: HeadingText;
@@ -40,19 +55,51 @@ export interface Dict {
       tabs: readonly { id: 'wallet' | 'issue' | 'manage' | 'pay'; label: Str; title: Str; pts: List; phones: Screens }[];
     };
     solutions: { h2: Str; sub: Str; more: Str };
-    features: { h2: Str; sub: Str; items: Pairs };
+    cases: { h2: Str; sub: Str; items: readonly { id: BusinessId; title: Str; text: Str }[]; fits: Str; cta: Str };
     how: { h2: Str; steps: Pairs };
     managed: { h2: HeadingText; sub: Str; cols: readonly (readonly [Str, List])[]; adminT: Str; adminD: Str };
     projects: { h2: Str; kicker: Str; title: Str; desc: Str; tags: List; note: Str; cta: Str };
     about: { h2: Str; p: Str; facts: Pairs; more: Str };
   };
-  lead: {
+  /** Calculator (configurator) UI. `{n}`, `{t}`, `{b}` are filled in by the component. */
+  calc: {
     h2: HeadingText;
     sub: Str;
-    topicL: Str;
-    topics: List;
-    msgL: Str;
-    tpl: (topic: string) => string;
+    steps: List;
+    stepOf: Str;
+    q1: Str;
+    q2: Str;
+    recHint: Str;
+    otherHint: Str;
+    fit: Str;
+    q3: Str;
+    q3sub: Str;
+    included: Str;
+    q4: Str;
+    summary: Str;
+    project: Str;
+    projectPh: Str;
+    volume: Str;
+    volumePh: Str;
+    contact: Str;
+    contactPh: Str;
+    contactReq: Str;
+    comment: Str;
+    commentPh: Str;
+    next: Str;
+    back: Str;
+    send: Str;
+    sending: Str;
+    needBusiness: Str;
+    needProduct: Str;
+    consentPre: Str;
+    consentLink: Str;
+    sentH: Str;
+    sentP: Str;
+    again: Str;
+    manualH: Str;
+    manualP: Str;
+    edit: Str;
     copy: Str;
     copied: Str;
     copyFail: Str;
@@ -60,48 +107,46 @@ export interface Dict {
     direct: Str;
   };
   pages: {
-    wallet: PageHero & {
-      cta: Str;
+    wallet: ProductPage & {
       phones: Screens;
-      incH: Str;
-      coreT: Str;
-      core: List;
-      optT: Str;
-      opt: List;
-      brandH: Str;
-      brandP: Str;
-      brandPts: List;
+      inclH: Str;
+      incl: List;
+      inclP: Str;
       adminH: Str;
       adminP: Str;
-      intH: Str;
-      ints: Pairs;
-      modelH: Str;
-      modelP: Str;
-      modelKeep: Str;
-      roadH: Str;
-      road: Pairs;
       stepsH: Str;
     };
-    cards: PageHero & {
-      cta: Str;
+    cards: ProductPage & {
       phones: Screens;
-      typesH: Str;
-      types: Pairs;
       binH: Str;
       binP: Str;
       bins: List;
       apiH: Str;
       api: List;
+      mgmtH: Str;
+      mgmtPhones: Screens;
       useH: Str;
       uses: List;
       reqH: Str;
       req: List;
       disc: Str;
-      mgmtH: Str;
-      mgmtPhones: Screens;
     };
-    payments: PageHero & { cta: Str; phones: Screens; dirH: Str; dirs: Pairs; flowH: Str; flow: Pairs; note: Str };
-    development: PageHero & { cta: Str; capH: Str; caps: Pairs; procH: Str; proc: Pairs; stackH: Str; stack: List };
+    qr: ProductPage & { flowH: Str; flow: Pairs };
+    payouts: ProductPage & { phones: Screens; flowH: Str; flow: Pairs };
+    ramp: ProductPage & { phones: Screens; flowH: Str; flow: Pairs };
+    aml: ProductPage & { stackH: Str; stack: List; whyH: Str; why: List };
+    whitelabel: ProductPage & {
+      phones: Screens;
+      brandH: Str;
+      brandP: Str;
+      brandPts: List;
+      adminH: Str;
+      adminP: Str;
+      procH: Str;
+      proc: Pairs;
+      example: Str;
+    };
+    build: PageHero;
     projects: PageHero & { groups: readonly (readonly [Str, Str, Screens])[]; note: Str };
     about: PageHero & { doH: Str; dos: Pairs; notH: Str; notP: Str; forH: Str; fors: List; coH: Str; co: Pairs };
     contact: PageHero;
@@ -112,7 +157,7 @@ export interface Dict {
   footer: { tag: Str; disc: Str; company: Str; legal: Str; rights: Str };
 }
 
-/** Phone-screen copy (`SS`). RU-only keys belong to the RUB/SBP payout screen. */
+/** Phone-screen copy (`SS`). */
 export type ScreenStrings = Record<
   | 'close' | 'back' | 'topup' | 'topupSub' | 'withdraw' | 'withdrawSub' | 'inWallet' | 'onCards' | 'history' | 'all' | 'allOps'
   | 'walletTab' | 'today' | 'yesterday' | 'h1n' | 'h1d' | 'h2n' | 'h2d' | 'h2a' | 'h3n' | 'h3d' | 'h4n' | 'h4d' | 'h5n' | 'h5d'
@@ -123,10 +168,10 @@ export type ScreenStrings = Record<
   | 'o4' | 'o4d' | 'declined' | 'nWallet' | 'nCards' | 'nServices' | 'frzQ' | 'frzD' | 'cancel' | 'wdUsdt' | 'wdUsdtSub'
   | 'recipient' | 'amount' | 'max' | 'avail' | 'netFee' | 'netFeeV' | 'code2fa' | 'code2faPh' | 'pasteB' | 'confirm' | 'wdAli'
   | 'wdAliSub' | 'youSend' | 'youGet' | 'all2' | 'rate' | 'fee' | 'feeV' | 'rateNote' | 'recip' | 'accData' | 'qrCode' | 'accNo'
-  | 'wdAliBtn' | 'wdAliBtnS',
+  | 'wdAliBtn' | 'wdAliBtnS'
+  | 'wdRub' | 'wdRubSub' | 'bank' | 'bankPh' | 'phoneL' | 'feesL' | 'feesV' | 'rateNoteR' | 'swipeReq',
   string
-> &
-  Partial<Record<'wdRub' | 'wdRubSub' | 'bank' | 'bankPh' | 'phoneL' | 'feesL' | 'feesV' | 'rateNoteR' | 'swipeReq', string>>;
+>;
 
 /** Admin mockup copy (`ADM`). */
 export interface AdminStrings {

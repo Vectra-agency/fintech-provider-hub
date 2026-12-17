@@ -4,29 +4,30 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { Lang } from '@/lib/i18n';
-import { otherLang, tgUrl } from '@/lib/i18n';
+import { otherLang } from '@/lib/i18n';
 import { type HomeAnchor, pagePath, parsePath } from '@/lib/routes';
-import type { SolutionId } from '@/content/types';
+import type { ProductId } from '@/content/types';
 import { Button } from '@/components/ui/Button';
 import { LogoLockup } from '@/components/ui/Logo';
 import { ChevronDownIcon, CloseIcon, MenuIcon } from '@/components/ui/icons';
 
 export type HeaderLabels = {
   solutions: string;
-  features: string;
+  cases: string;
   projects: string;
   about: string;
   contact: string;
-  demo: string;
+  /** CTA: the calculator (/build/) */
+  build: string;
   menu: string;
   close: string;
   langName: string;
   otherName: string;
   landmarks: { main: string; mobile: string; language: string };
-  sol: readonly { id: SolutionId; name: string; short: string }[];
+  sol: readonly { id: ProductId; name: string; short: string }[];
 };
 
-const ANCHORS: readonly HomeAnchor[] = ['solutions', 'features'];
+const ANCHORS: readonly HomeAnchor[] = ['solutions', 'cases'];
 
 // current home anchor, for the language switch to keep it (PRD §5)
 function subscribeHash(cb: () => void) {
@@ -71,7 +72,7 @@ export function Header({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
   }
 
   const cur = (p: string) => (current === p ? ({ 'aria-current': 'page' } as const) : {});
-  const featuresCurrent = current === 'home' && anchor === 'features' ? ({ 'aria-current': 'page' } as const) : {};
+  const casesCurrent = current === 'home' && anchor === 'cases' ? ({ 'aria-current': 'page' } as const) : {};
 
   return (
     <>
@@ -84,8 +85,8 @@ export function Header({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
 
             <nav aria-label={labels.landmarks.main} className="hidden items-center gap-7 lg:flex">
               <SolutionsMenu lang={lang} labels={labels} />
-              <Link href={pagePath(lang, 'home', 'features')} className="nav-link" {...featuresCurrent}>
-                {labels.features}
+              <Link href={pagePath(lang, 'home', 'cases')} className="nav-link" {...casesCurrent}>
+                {labels.cases}
               </Link>
               <Link href={pagePath(lang, 'projects')} className="nav-link" {...cur('projects')}>
                 {labels.projects}
@@ -104,14 +105,15 @@ export function Header({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
                 <LangSwitch lang={lang} labels={labels} href={switchHref} page={current} />
               </div>
               <Button
-                href={tgUrl()}
+                href={pagePath(lang, 'build')}
                 variant="outline"
                 size="sm"
+                icon="none"
                 className="hidden lg:inline-flex"
-                data-ev="request_demo"
+                data-ev="calc_open"
                 data-placement="header"
               >
-                {labels.demo}
+                {labels.build}
               </Button>
               <button
                 ref={burgerRef}
@@ -201,6 +203,9 @@ function SolutionsMenu({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
             <span>{s.short}</span>
           </Link>
         ))}
+        <Link href={pagePath(lang, 'build')} className="dropdown-item is-cta" onClick={() => setOpen(false)} data-ev="calc_open" data-placement="menu">
+          <b>{labels.build} →</b>
+        </Link>
       </div>
     </div>
   );
@@ -285,8 +290,8 @@ function MobileMenu({
             {s.name}
           </Link>
         ))}
-        <Link href={pagePath(lang, 'home', 'features')} className="mobile-link">
-          {labels.features}
+        <Link href={pagePath(lang, 'home', 'cases')} className="mobile-link">
+          {labels.cases}
         </Link>
         <Link href={pagePath(lang, 'projects')} className="mobile-link">
           {labels.projects}
@@ -299,8 +304,8 @@ function MobileMenu({
         </Link>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <LangSwitch lang={lang} labels={labels} href={switchHref} page={page} />
-          <Button href={tgUrl()} variant="solid" data-ev="request_demo" data-placement="mobile_menu">
-            {labels.demo}
+          <Button href={pagePath(lang, 'build')} variant="solid" icon="arrow" data-ev="calc_open" data-placement="mobile_menu">
+            {labels.build}
           </Button>
         </div>
       </nav>

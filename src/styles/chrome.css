@@ -259,3 +259,9 @@
 /* Unlayered on purpose: must beat the `flex` utility on the same element. */
 html[data-lang='en'] .nf-ru,
 html[data-lang='ru'] .nf-en { display: none; }
+
+@layer components {
+  /* last item of the Solutions dropdown: link to the calculator */
+  .dropdown-item.is-cta { justify-content: center; }
+  .dropdown-item.is-cta b { color: var(--white); }
+}

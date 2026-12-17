@@ -1,4 +1,18 @@
 # English is the default locale at the root without a prefix; Russian lives under /ru/.
 # Old /en/… URLs (pre-launch scheme) → the unprefixed English pages.
-/en      /        301
-/en/*    /:splat  301
+# Old solution pages (before the 7-product portfolio, 2026-12-17) → their successors.
+# Specific rules first: Cloudflare Pages applies the first match.
+/en/payments/*      /payouts/       301
+/en/development/*   /white-label/   301
+/en/payments        /payouts/       301
+/en/development     /white-label/   301
+/en                 /               301
+/en/*               /:splat         301
+/payments/*         /payouts/       301
+/payments           /payouts/       301
+/development/*      /white-label/   301
+/development        /white-label/   301
+/ru/payments/*      /ru/payouts/    301
+/ru/payments        /ru/payouts/    301
+/ru/development/*   /ru/white-label/ 301
+/ru/development     /ru/white-label/ 301

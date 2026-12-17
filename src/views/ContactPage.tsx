@@ -9,7 +9,7 @@ export function ContactPage({ lang }: { lang: Lang }) {
   return (
     <main id="main" tabIndex={-1} data-page="contact">
       <PageHero eyebrow={P.eyebrow} h1={P.h1} sub={P.sub} />
-      <LeadSection lang={lang} topic={0} big />
+      <LeadSection lang={lang} big />
     </main>
   );
 }

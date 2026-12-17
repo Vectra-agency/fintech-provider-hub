@@ -1,6 +1,6 @@
 /**
- * Phone-screen copy — ported verbatim from the prototype (object `SS`). RU has extra keys for the
- * RUB/SBP payout screen (wdRub).
+ * Phone-screen copy — ported from the prototype (object `SS`). The RUB/SBP payout screen (wdRub) existed
+ * only in RU there; since 2026-12-17 EN shows the same products, so it has an English version too.
  */
 import type { Lang } from '@/lib/i18n';
 import type { ScreenStrings } from './types';
@@ -115,6 +115,15 @@ export const SS = {
     accNo: 'Account number',
     wdAliBtn: 'Withdraw 1 000 ¥',
     wdAliBtnS: '≈ 140.45 USDT',
+    wdRub: 'Withdraw in rubles',
+    wdRubSub: 'USDT → rubles via SBP',
+    bank: 'Recipient bank',
+    bankPh: 'Select a bank',
+    phoneL: 'Phone number',
+    feesL: 'Fees',
+    feesV: 'Included in the rate',
+    rateNoteR: 'The rate updates every 30 seconds and is locked when you create the request.',
+    swipeReq: 'Swipe to create a request',
   },
   ru: {
     close: 'Закрыть',

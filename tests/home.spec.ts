@@ -105,65 +105,35 @@ test('brand switcher recolours mockups, persists across pages, no flash', async 
   expect(await page.evaluate(() => (window as unknown as { __brandAtDCL: string | null }).__brandAtDCL)).toBe('ocean');
 });
 
-// PRD §13 scenario 8 — lead block
-test.describe('lead block', () => {
-  test('chips, copy, Telegram link', async ({ page, context, browserName }) => {
-    test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only in Playwright');
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/');
-    const lead = page.locator('#lead');
-    const ta = lead.locator('textarea');
-    await expect(ta).toHaveValue(en.lead.tpl(en.lead.topics[0]!));
-    await lead.getByRole('button', { name: en.lead.topics[2] }).click();
-    await expect(lead.getByRole('button', { name: en.lead.topics[2] })).toHaveAttribute('aria-pressed', 'true');
-    await expect(ta).toHaveValue(en.lead.tpl(en.lead.topics[2]!));
-
-    await ta.fill('Hello from the test');
-    await lead.getByRole('button', { name: en.lead.copy }).click();
-    await expect(lead.getByRole('status')).toHaveText(`${en.lead.copied} ✓`);
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Hello from the test');
-    expect((await dataLayer(page)).some((e) => e.event === 'copy_message' && e.topic === 'payments')).toBe(true);
-
-    const open = lead.getByRole('link', { name: en.lead.open });
-    await expect(open).toHaveAttribute('href', 'https://t.me/fintechprovider');
-    await expect(open).toHaveAttribute('target', '_blank');
-    await expect(open).toHaveAttribute('rel', /noopener/);
-  });
-
-  test('copy fallback selects the text and explains', async ({ page }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) }, configurable: true });
-      document.execCommand = () => false;
-    });
-    await page.goto('/contact/');
-    const lead = page.locator('#lead');
-    await lead.getByRole('button', { name: en.lead.copy }).click();
-    await expect(lead.getByRole('status')).toHaveText(en.lead.copyFail);
-    const sel = await lead.locator('textarea').evaluate((t: HTMLTextAreaElement) => [t.selectionStart, t.selectionEnd, t.value.length]);
-    expect(sel[0]).toBe(0);
-    expect(sel[1]).toBe(sel[2]);
-    await expect(lead.locator('textarea')).toBeFocused();
-  });
-
-  test('topic is preselected per page', async ({ page }) => {
-    for (const [p, i] of [['cards', 1], ['payments', 2], ['development', 3], ['about', 0]] as const) {
-      await page.goto(pagePath('ru', p));
-      await expect(page.locator('#lead textarea')).toHaveValue(getDict('ru').lead.tpl(getDict('ru').lead.topics[i]!));
-    }
-  });
-});
+// PRD §13 scenario 8 (lead block) moved to calculator.spec.ts: the calculator replaced the topic chips.
 
 // Analytics wiring for hero CTAs (PRD §11)
 test('hero CTAs are tracked', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.home-hero').getByRole('link', { name: en.home.cta1 }).click();
-  await expect(page).toHaveURL(/#solutions$/);
-  const popup = page.waitForEvent('popup');
   await page.locator('.home-hero').getByRole('link', { name: en.home.cta2 }).click();
-  await (await popup).close();
-  const events = await dataLayer(page);
+  await expect(page).toHaveURL(/#solutions$/);
+  let events = await dataLayer(page);
   expect(events.some((e) => e.event === 'explore_solutions' && e.page === 'home' && e.lang === 'en')).toBe(true);
-  expect(events.some((e) => e.event === 'request_demo' && e.placement === 'hero')).toBe(true);
+  await page.locator('.home-hero').getByRole('link', { name: en.home.cta1 }).click();
+  await expect(page).toHaveURL(/\/build\/$/);
+  events = await dataLayer(page);
+  expect(events.some((e) => e.event === 'calc_open' && e.placement === 'hero')).toBe(true);
+});
+
+// 7 products on the home page, each linking to its page; the cases link to the calculator with the business preselected
+test('home lists every product and the audience cases', async ({ page }) => {
+  await page.goto('/ru/');
+  const ru = getDict('ru');
+  const sol = page.locator('#solutions');
+  for (const s of ru.sol) await expect(sol.getByRole('heading', { name: s.name, exact: true })).toBeVisible();
+  await expect(sol.getByRole('link', { name: new RegExp(ru.home.solutions.more) })).toHaveCount(ru.sol.length);
+  const cases = page.locator('#cases');
+  await expect(cases.locator('.case')).toHaveCount(ru.home.cases.items.length);
+  for (const c of ru.home.cases.items) await expect(cases.getByRole('heading', { name: c.title })).toBeVisible();
+  // name = visible CTA + visually hidden ": <segment>" (WebKit joins the parts with different spacing)
+  await cases.getByRole('link', { name: new RegExp(`^${ru.home.cases.cta}\\s*:\\s*${ru.home.cases.items[1]!.title}$`) }).click();
+  await expect(page).toHaveURL(/\/ru\/build\/\?business=exchanger$/);
+  await expect(page.locator('.calc')).toHaveAttribute('data-step', '2');
 });
 
 // Responsive: nothing sticks out of a 390 / 320 px viewport (min width 320, PRD §12)

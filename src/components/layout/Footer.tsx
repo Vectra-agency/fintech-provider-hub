@@ -34,7 +34,7 @@ export function Footer({ lang }: { lang: Lang }) {
               Telegram @{TG_HANDLE}
             </a>
           </div>
-          <FooterCol title={d.nav.solutions} links={d.sol.map((s) => [pagePath(lang, s.id), s.name])} />
+          <FooterCol title={d.nav.solutions} links={[...d.sol.map((s): [string, string] => [pagePath(lang, s.id), s.name]), [pagePath(lang, 'build'), d.nav.build]]} />
           <FooterCol
             title={d.footer.company}
             links={[

@@ -1,9 +1,9 @@
 import type { Lang } from '@/lib/i18n';
 import { getDict } from '@/content';
 import { PageHero } from '@/components/patterns/PageHero';
-import { SectionHead } from '@/components/ui/Bits';
+import { Checks, SectionHead } from '@/components/ui/Bits';
 import { TwoPartHeading } from '@/components/ui/TwoPartHeading';
-import { PlanCard, Section, Tags } from '@/components/sections/blocks';
+import { PlanCard, Section } from '@/components/sections/blocks';
 import { LeadSection } from '@/components/sections/LeadSection';
 
 /** PRD §6.7 — About Us. "What we are not" is mandatory (PRD §9.3). */
@@ -34,7 +34,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           </div>
           <div className="flex flex-col gap-6" data-reveal>
             <TwoPartHeading text={P.forH} />
-            <Tags items={P.fors} />
+            <Checks items={P.fors} className="sm:grid sm:grid-cols-2 sm:gap-x-8" />
           </div>
         </div>
       </Section>
@@ -54,7 +54,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </dl>
       </Section>
 
-      <LeadSection lang={lang} topic={0} />
+      <LeadSection lang={lang} />
     </main>
   );
 }

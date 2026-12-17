@@ -2,7 +2,7 @@ import type { Lang } from '@/lib/i18n';
 import { SectionDivider } from '@/components/layout/FrameLines';
 import {
   HomeAbout,
-  HomeFeatures,
+  HomeCases,
   HomeHero,
   HomeHow,
   HomeManaged,
@@ -13,17 +13,20 @@ import {
 } from '@/components/sections/home';
 import { LeadSection } from '@/components/sections/LeadSection';
 
-/** PRD §6.1 — home page, sections in the PRD order. */
+/**
+ * Home. Since 2026-12-17: products and audience cases come right after the hero, the feature bento is gone
+ * (its claims were replaced by the product cards), and the final section is the calculator.
+ */
 export function HomePage({ lang }: { lang: Lang }) {
   return (
     <main id="main" tabIndex={-1} data-page="home">
       <HomeHero lang={lang} />
       <HomeMarquee lang={lang} />
-      <HomeShowcase lang={lang} />
-      <SectionDivider />
       <HomeSolutions lang={lang} />
       <SectionDivider />
-      <HomeFeatures lang={lang} />
+      <HomeCases lang={lang} />
+      <SectionDivider />
+      <HomeShowcase lang={lang} />
       <SectionDivider />
       <HomeHow lang={lang} />
       <SectionDivider />
