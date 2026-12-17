@@ -6,7 +6,9 @@
  * ids, names, business types, recommendations, option groups, volume ranges, validation and the request text.
  */
 
-export type CalcLang = 'en' | 'ru';
+/** The site's languages (lib/i18n.ts LANGS), repeated here because this file takes no `@/` imports. */
+export const CALC_LANGS = ['en', 'ru', 'zh', 'es'] as const;
+export type CalcLang = (typeof CALC_LANGS)[number];
 type T = Record<CalcLang, string>;
 
 export const PRODUCT_IDS = ['wallet', 'cards', 'qr', 'payouts', 'ramp', 'aml', 'whitelabel'] as const;
@@ -47,6 +49,26 @@ export const BUSINESS_LABELS: Record<CalcLang, Record<BusinessId, string>> = {
     startup: 'Финтех-стартап',
     other: 'Другой бизнес',
   },
+  zh: {
+    cryptoWallet: '加密钱包',
+    exchanger: '兑换服务商',
+    vpn: 'VPN 服务',
+    blogger: '博主',
+    cardProvider: '卡服务商',
+    exchange: '加密货币交易所',
+    startup: '金融科技初创公司',
+    other: '其他业务',
+  },
+  es: {
+    cryptoWallet: 'Billetera cripto',
+    exchanger: 'Casa de cambio cripto',
+    vpn: 'Servicio VPN',
+    blogger: 'Blogger',
+    cardProvider: 'Proveedor de tarjetas',
+    exchange: 'Exchange de criptomonedas',
+    startup: 'Startup fintech',
+    other: 'Otro negocio',
+  },
 };
 
 /** Products the calculator ticks for each type of business (from the audience cases). */
@@ -69,155 +91,156 @@ export type OptionGroup = {
   choices: readonly { id: string; label: T }[];
 };
 
-const c = (id: string, en: string, ru = en) => ({ id, label: { en, ru } });
+/** A choice: its label in every language; names that stay as they are (Visa, eSIM) need only `en`. */
+const c = (id: string, en: string, ru = en, zh = en, es = en) => ({ id, label: { en, ru, zh, es } });
 
 /** Step 3 of the calculator: what the client can specify for each product. All optional. */
 export const OPTIONS: Record<ProductId, readonly OptionGroup[]> = {
   wallet: [
     {
       id: 'first',
-      label: { en: 'What to launch first', ru: 'Что запустить в первую очередь' },
+      label: { en: 'What to launch first', ru: 'Что запустить в первую очередь', zh: '优先上线的功能', es: 'Qué lanzar primero' },
       multi: true,
       choices: [
-        c('wallet', 'Custodial wallet', 'Кастодиальный кошелёк'),
-        c('cards', 'Crypto cards', 'Криптокарты'),
-        c('qr', 'QR payments', 'Оплата по QR'),
-        c('sbp', 'Card top-ups via SBP', 'Пополнение карт через СБП'),
-        c('china', 'Alipay and WeChat top-ups', 'Пополнение Alipay и WeChat'),
+        c('wallet', 'Custodial wallet', 'Кастодиальный кошелёк', '托管钱包', 'Billetera custodial'),
+        c('cards', 'Crypto cards', 'Криптокарты', '加密卡', 'Tarjetas cripto'),
+        c('qr', 'QR payments', 'Оплата по QR', '扫码支付', 'Pagos con QR'),
+        c('sbp', 'Card top-ups via SBP', 'Пополнение карт через СБП', '通过 SBP 为卡充值', 'Recargas de tarjetas vía SBP'),
+        c('china', 'Alipay and WeChat top-ups', 'Пополнение Alipay и WeChat', 'Alipay 和 WeChat 充值', 'Recargas de Alipay y WeChat'),
         c('esim', 'eSIM'),
       ],
     },
     {
       id: 'ui',
-      label: { en: 'User interface', ru: 'Интерфейс для пользователей' },
+      label: { en: 'User interface', ru: 'Интерфейс для пользователей', zh: '用户界面', es: 'Interfaz para usuarios' },
       multi: false,
       choices: [
-        c('own', 'We have our own app and need the API', 'Есть своё приложение, нужен API'),
-        c('need', 'We need an app as well', 'Нужно и приложение'),
+        c('own', 'We have our own app and need the API', 'Есть своё приложение, нужен API', '我们有自己的应用，需要 API', 'Tenemos nuestra app y necesitamos la API'),
+        c('need', 'We need an app as well', 'Нужно и приложение', '我们也需要应用', 'También necesitamos la app'),
       ],
     },
   ],
   cards: [
     {
       id: 'type',
-      label: { en: 'Card type', ru: 'Тип карт' },
+      label: { en: 'Card type', ru: 'Тип карт', zh: '卡类型', es: 'Tipo de tarjeta' },
       multi: true,
-      choices: [c('virtual', 'Virtual', 'Виртуальные'), c('physical', 'Physical', 'Физические')],
+      choices: [c('virtual', 'Virtual', 'Виртуальные', '虚拟卡', 'Virtuales'), c('physical', 'Physical', 'Физические', '实体卡', 'Físicas')],
     },
     {
       id: 'scheme',
-      label: { en: 'Card network', ru: 'Платёжная система' },
+      label: { en: 'Card network', ru: 'Платёжная система', zh: '卡组织', es: 'Red de tarjetas' },
       multi: true,
       choices: [c('visa', 'Visa'), c('mc', 'Mastercard')],
     },
     {
       id: 'bin',
-      label: { en: 'BIN', ru: 'BIN' },
+      label: { en: 'BIN', ru: 'BIN', zh: 'BIN', es: 'BIN' },
       multi: true,
       choices: [
-        c('sg', 'Singapore', 'Сингапур'),
-        c('hk', 'Hong Kong', 'Гонконг'),
-        c('eu', 'EU', 'ЕС'),
-        c('us', 'US', 'США'),
-        c('other', 'Other', 'Другие'),
+        c('sg', 'Singapore', 'Сингапур', '新加坡', 'Singapur'),
+        c('hk', 'Hong Kong', 'Гонконг', '香港', 'Hong Kong'),
+        c('eu', 'EU', 'ЕС', '欧盟', 'UE'),
+        c('us', 'US', 'США', '美国', 'EE. UU.'),
+        c('other', 'Other', 'Другие', '其他', 'Otros'),
       ],
     },
     {
       id: 'use',
-      label: { en: 'What the cards are for', ru: 'Для чего карты' },
+      label: { en: 'What the cards are for', ru: 'Для чего карты', zh: '卡的用途', es: 'Para qué son las tarjetas' },
       multi: true,
       choices: [
-        c('subs', 'Subscriptions and services', 'Подписки и сервисы'),
-        c('ads', 'Advertising', 'Реклама'),
-        c('shop', 'Online shopping', 'Покупки онлайн'),
-        c('travel', 'Travel', 'Путешествия'),
+        c('subs', 'Subscriptions and services', 'Подписки и сервисы', '订阅和服务', 'Suscripciones y servicios'),
+        c('ads', 'Advertising', 'Реклама', '广告投放', 'Publicidad'),
+        c('shop', 'Online shopping', 'Покупки онлайн', '网上购物', 'Compras en línea'),
+        c('travel', 'Travel', 'Путешествия', '旅行', 'Viajes'),
       ],
     },
     {
       id: 'extra',
-      label: { en: 'Extras', ru: 'Дополнительно' },
+      label: { en: 'Extras', ru: 'Дополнительно', zh: '附加功能', es: 'Extras' },
       multi: true,
-      choices: [c('design', 'Own card design', 'Свой дизайн карт'), c('pay', 'Apple Pay / Google Pay')],
+      choices: [c('design', 'Own card design', 'Свой дизайн карт', '自定义卡面', 'Diseño propio de tarjeta'), c('pay', 'Apple Pay / Google Pay')],
     },
     {
       id: 'fee',
-      label: { en: 'Setup fee', ru: 'Setup Fee' },
+      label: { en: 'Setup fee', ru: 'Setup Fee', zh: '开通费', es: 'Tarifa de alta' },
       multi: false,
       choices: [
-        c('with', 'With a setup fee', 'С Setup Fee'),
-        c('without', 'Without a setup fee', 'Без Setup Fee'),
-        c('unsure', 'Not sure yet', 'Пока не знаю'),
+        c('with', 'With a setup fee', 'С Setup Fee', '收取开通费', 'Con tarifa de alta'),
+        c('without', 'Without a setup fee', 'Без Setup Fee', '不收开通费', 'Sin tarifa de alta'),
+        c('unsure', 'Not sure yet', 'Пока не знаю', '尚未确定', 'Aún no lo sé'),
       ],
     },
   ],
   qr: [
     {
       id: 'markets',
-      label: { en: 'Markets', ru: 'Рынки' },
+      label: { en: 'Markets', ru: 'Рынки', zh: '市场', es: 'Mercados' },
       multi: true,
-      choices: [c('ru', 'Russia', 'Россия'), c('intl', 'International (19 countries)', 'Международные (19 стран)')],
+      choices: [c('ru', 'Russia', 'Россия', '俄罗斯', 'Rusia'), c('intl', 'International (19 countries)', 'Международные (19 стран)', '国际（19 个国家）', 'Internacional (19 países)')],
     },
     {
       id: 'into',
-      label: { en: 'Where it goes', ru: 'Куда встраиваем' },
+      label: { en: 'Where it goes', ru: 'Куда встраиваем', zh: '接入位置', es: 'Dónde se integra' },
       multi: false,
       choices: [
-        c('wallet', 'Crypto wallet', 'Криптокошелёк'),
-        c('app', 'Finance app', 'Финансовое приложение'),
-        c('other', 'Another product', 'Другой продукт'),
+        c('wallet', 'Crypto wallet', 'Криптокошелёк', '加密钱包', 'Billetera cripto'),
+        c('app', 'Finance app', 'Финансовое приложение', '金融应用', 'App financiera'),
+        c('other', 'Another product', 'Другой продукт', '其他产品', 'Otro producto'),
       ],
     },
   ],
   payouts: [
     {
       id: 'dir',
-      label: { en: 'Directions', ru: 'Направления' },
+      label: { en: 'Directions', ru: 'Направления', zh: '业务方向', es: 'Destinos' },
       multi: true,
       choices: [
-        c('alipay', 'Alipay top-ups', 'Пополнение Alipay'),
-        c('wechat', 'WeChat top-ups', 'Пополнение WeChat'),
-        c('cny', 'USDT to CNY', 'Конвертация USDT в CNY'),
+        c('alipay', 'Alipay top-ups', 'Пополнение Alipay', 'Alipay 充值', 'Recargas de Alipay'),
+        c('wechat', 'WeChat top-ups', 'Пополнение WeChat', 'WeChat 充值', 'Recargas de WeChat'),
+        c('cny', 'USDT to CNY', 'Конвертация USDT в CNY', 'USDT 兑换人民币', 'USDT a CNY'),
       ],
     },
   ],
   ramp: [
     {
       id: 'ops',
-      label: { en: 'Operations', ru: 'Операции' },
+      label: { en: 'Operations', ru: 'Операции', zh: '业务', es: 'Operaciones' },
       multi: true,
       choices: [
-        c('buy', 'Buy crypto via SBP', 'Покупка криптовалюты через СБП'),
-        c('sell', 'Sell crypto via SBP', 'Продажа криптовалюты через СБП'),
+        c('buy', 'Buy crypto via SBP', 'Покупка криптовалюты через СБП', '通过 SBP 购买加密货币', 'Compra de cripto vía SBP'),
+        c('sell', 'Sell crypto via SBP', 'Продажа криптовалюты через СБП', '通过 SBP 出售加密货币', 'Venta de cripto vía SBP'),
       ],
     },
   ],
   aml: [
     {
       id: 'checks',
-      label: { en: 'Checks', ru: 'Проверки' },
+      label: { en: 'Checks', ru: 'Проверки', zh: '检查项', es: 'Verificaciones' },
       multi: true,
       choices: [
-        c('wallets', 'Crypto wallets', 'Криптокошельки'),
-        c('tx', 'Transactions', 'Транзакции'),
-        c('risk', 'Digital asset risk scoring', 'Оценка рисков цифровых активов'),
+        c('wallets', 'Crypto wallets', 'Криптокошельки', '加密钱包', 'Billeteras cripto'),
+        c('tx', 'Transactions', 'Транзакции', '交易', 'Transacciones'),
+        c('risk', 'Digital asset risk scoring', 'Оценка рисков цифровых активов', '数字资产风险评分', 'Puntuación de riesgo de activos digitales'),
       ],
     },
   ],
   whitelabel: [
     {
       id: 'platform',
-      label: { en: 'Platform', ru: 'Платформа' },
+      label: { en: 'Platform', ru: 'Платформа', zh: '平台', es: 'Plataforma' },
       multi: true,
       choices: [c('tma', 'Telegram Mini App'), c('pwa', 'PWA')],
     },
     {
       id: 'modules',
-      label: { en: 'Modules', ru: 'Модули' },
+      label: { en: 'Modules', ru: 'Модули', zh: '模块', es: 'Módulos' },
       multi: true,
       choices: [
-        c('cards', 'Cards and payment integrations', 'Карты и платёжные интеграции'),
-        c('vpn', 'VPN service', 'VPN-сервис'),
-        c('ref', 'Referral program', 'Реферальная программа'),
+        c('cards', 'Cards and payment integrations', 'Карты и платёжные интеграции', '卡和支付集成', 'Tarjetas e integraciones de pago'),
+        c('vpn', 'VPN service', 'VPN-сервис', 'VPN 服务', 'Servicio VPN'),
+        c('ref', 'Referral program', 'Реферальная программа', '推荐奖励计划', 'Programa de referidos'),
       ],
     },
   ],
@@ -227,6 +250,8 @@ export const OPTIONS: Record<ProductId, readonly OptionGroup[]> = {
 export const VOLUMES: Record<CalcLang, readonly string[]> = {
   en: ['Not launched yet', 'Up to $100k', '$100k–1M', '$1–5M', '$5–20M', 'Over $20M'],
   ru: ['Ещё не запустились', 'До $100 тыс.', '$100 тыс. – 1 млн', '$1–5 млн', '$5–20 млн', 'Более $20 млн'],
+  zh: ['尚未上线', '10 万美元以下', '10 万–100 万美元', '100 万–500 万美元', '500 万–2,000 万美元', '2,000 万美元以上'],
+  es: ['Aún no lanzado', 'Hasta $100k', '$100k–1M', '$1–5M', '$5–20M', 'Más de $20M'],
 };
 
 const LEAD_TEXT: Record<CalcLang, Record<'title' | 'business' | 'products' | 'project' | 'volume' | 'contact' | 'comment' | 'page', string>> = {
@@ -249,6 +274,26 @@ const LEAD_TEXT: Record<CalcLang, Record<'title' | 'business' | 'products' | 'pr
     contact: 'Контакт',
     comment: 'Требования',
     page: 'Страница',
+  },
+  zh: {
+    title: '来自 Fintech Provider Hub 网站的申请',
+    business: '业务',
+    products: '方案',
+    project: '项目',
+    volume: '月交易量',
+    contact: '联系方式',
+    comment: '需求',
+    page: '页面',
+  },
+  es: {
+    title: 'Solicitud desde el sitio de Fintech Provider Hub',
+    business: 'Negocio',
+    products: 'Soluciones',
+    project: 'Proyecto',
+    volume: 'Volumen mensual',
+    contact: 'Contacto',
+    comment: 'Requisitos',
+    page: 'Página',
   },
 };
 
@@ -285,7 +330,7 @@ const text = (v: unknown, max: number) =>
  */
 export function parseLead(input: unknown): LeadRequest | null {
   if (!isObj(input)) return null;
-  const lang: CalcLang = input.lang === 'ru' ? 'ru' : 'en';
+  const lang: CalcLang = oneOf(CALC_LANGS, input.lang) ? input.lang : 'en';
   if (!oneOf(BUSINESS_IDS, input.business)) return null;
   const contact = line(input.contact, LEAD_LIMITS.contact);
   if (!contact) return null;

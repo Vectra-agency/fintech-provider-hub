@@ -3,19 +3,21 @@
 import { useEffect } from 'react';
 
 /**
- * 404 is one static page for both languages. Next re-applies the metadata (EN) title after hydration,
- * so on /ru/… keep the RU title by watching <title>.
+ * 404 is one static page for every language. Next re-applies the metadata (EN) title after hydration,
+ * so on /ru/…, /zh/…, /es/… keep that language's title by watching <title>.
  */
-export function NotFoundTitle({ ru }: { ru: string }) {
+export function NotFoundTitle({ titles }: { titles: Record<string, string> }) {
   useEffect(() => {
-    if (!/^\/ru(\/|$)/.test(window.location.pathname)) return;
+    const code = /^\/([a-z]{2})(\/|$)/.exec(window.location.pathname)?.[1];
+    const title = code ? titles[code] : undefined;
+    if (!title) return;
     const apply = () => {
-      if (document.title !== ru) document.title = ru;
+      if (document.title !== title) document.title = title;
     };
     apply();
     const mo = new MutationObserver(apply);
     mo.observe(document.head, { subtree: true, childList: true, characterData: true });
     return () => mo.disconnect();
-  }, [ru]);
+  }, [titles]);
   return null;
 }

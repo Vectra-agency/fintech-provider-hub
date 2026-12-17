@@ -7,8 +7,6 @@
 import type { Dict } from './types';
 
 export const en = {
-  langName: 'EN',
-  otherName: 'RU',
   screens: {
     wallet: 'Wallet home',
     deposit: 'Deposit USDT',

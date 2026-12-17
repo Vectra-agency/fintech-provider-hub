@@ -3,8 +3,10 @@
  * The wording follows the wallet app's own locales (white-label-wallet/frontend/src/locales).
  */
 import type { Lang } from '@/lib/i18n';
+import { pack as ZH } from './locales/zh';
+import { pack as ES } from './locales/es';
 
-type WalletStrings = Record<
+export type WalletStrings = Record<
   | 'balanceLabel' | 'send' | 'pay' | 'promoBadge' | 'promoTitle1' | 'promoTitle2' | 'promoText' | 'assets' | 'allAssets'
   | 'depositTitle' | 'asset' | 'change' | 'balanceShort' | 'networkBadge' | 'copy' | 'share' | 'terms' | 'minimum'
   | 'crediting' | 'confirmations' | 'cardTopUp' | 'cardInfo' | 'showMore' | 'details' | 'cardType' | 'virtual'
@@ -79,4 +81,6 @@ export const WS = {
     createRequest: 'Создать заявку',
     continue: 'Продолжить',
   },
+  zh: ZH.wallet,
+  es: ES.wallet,
 } as const satisfies Record<Lang, WalletStrings>;

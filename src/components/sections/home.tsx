@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Lang } from '@/lib/i18n';
+import { PUNCT, type Lang } from '@/lib/i18n';
 import { RECOMMENDED } from '@/content/products';
 import { pagePath, productPath } from '@/lib/routes';
 import { getDict } from '@/content';
@@ -162,7 +162,8 @@ export function HomeCases({ lang }: { lang: Lang }) {
               <div className="flex flex-col gap-3">
                 <p className="case-text">{c.text}</p>
                 <p className="case-fits">
-                  {C.fits}:{' '}
+                  {C.fits}
+                  {PUNCT[lang].colon}
                   {RECOMMENDED[c.id].map((id, j) => (
                     <span key={id}>
                       {j > 0 && ' · '}

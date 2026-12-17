@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import type { Lang } from '@/lib/i18n';
-import { otherLang } from '@/lib/i18n';
+import { HTML_LANG, LANG_CODES, LANG_NAMES, LANGS, type Lang } from '@/lib/i18n';
+import { track } from '@/lib/analytics';
 import { type HomeAnchor, pagePath, parsePath, productPath } from '@/lib/routes';
 import type { ProductId } from '@/content/types';
 import { Button } from '@/components/ui/Button';
@@ -21,8 +21,6 @@ export type HeaderLabels = {
   build: string;
   menu: string;
   close: string;
-  langName: string;
-  otherName: string;
   landmarks: { main: string; mobile: string; language: string };
   sol: readonly { id: ProductId; name: string; short: string }[];
 };
@@ -45,9 +43,9 @@ export function Header({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
   const pathname = usePathname();
   const { page } = parsePath(pathname);
   const current = page ?? 'home';
-  const other = otherLang(lang);
   const anchor = useSyncExternalStore(subscribeHash, getHash, getServerHash);
-  const switchHref = pagePath(other, current, current === 'home' ? (anchor ?? undefined) : undefined);
+  // the same page (and home anchor) in another language
+  const hrefIn = useCallback((l: Lang) => pagePath(l, current, current === 'home' ? (anchor ?? undefined) : undefined), [current, anchor]);
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -102,7 +100,7 @@ export function Header({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
             <div className="flex items-center gap-3">
               {/* below 390px the switch lives in the mobile menu only */}
               <div className="hidden xs:block">
-                <LangSwitch lang={lang} labels={labels} href={switchHref} page={current} />
+                <LangSelect lang={lang} label={labels.landmarks.language} hrefIn={hrefIn} page={current} />
               </div>
               <Button
                 href={pagePath(lang, 'build')}
@@ -131,21 +129,40 @@ export function Header({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
         </div>
       </header>
       {menuOpen && (
-        <MobileMenu lang={lang} labels={labels} switchHref={switchHref} page={current} onClose={closeMenu} />
+        <MobileMenu lang={lang} labels={labels} hrefIn={hrefIn} page={current} onClose={closeMenu} />
       )}
     </>
   );
 }
 
-function LangSwitch({ lang, labels, href, page }: { lang: Lang; labels: HeaderLabels; href: string; page: string }) {
-  const other = otherLang(lang);
+/**
+ * Language select: a native <select> (keyboard, screen readers, the phone's own picker) laid over a
+ * compact face with the current code. Picking a language opens the same page in it.
+ */
+function LangSelect({ lang, label, hrefIn, page }: { lang: Lang; label: string; hrefIn: (l: Lang) => string; page: string }) {
   return (
-    <div role="group" aria-label={labels.landmarks.language} className="lang-switch">
-      <span aria-current="true">{labels.langName}</span>
-      <a href={href} lang={other} hrefLang={other} data-ev="lang_switch" data-page={page} data-from={lang} data-to={other}>
-        {labels.otherName}
-      </a>
-    </div>
+    <label className="lang-select">
+      <span className="lang-select-face" aria-hidden="true">
+        {LANG_CODES[lang]}
+        <ChevronDownIcon />
+      </span>
+      <select
+        aria-label={label}
+        value={lang}
+        onChange={(e) => {
+          const to = e.target.value as Lang;
+          if (to === lang) return;
+          track('lang_switch', { page, from: lang, to });
+          window.location.assign(hrefIn(to));
+        }}
+      >
+        {LANGS.map((l) => (
+          <option key={l} value={l} lang={HTML_LANG[l]}>
+            {LANG_NAMES[l]}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -215,13 +232,13 @@ function SolutionsMenu({ lang, labels }: { lang: Lang; labels: HeaderLabels }) {
 function MobileMenu({
   lang,
   labels,
-  switchHref,
+  hrefIn,
   page,
   onClose,
 }: {
   lang: Lang;
   labels: HeaderLabels;
-  switchHref: string;
+  hrefIn: (l: Lang) => string;
   page: string;
   onClose: (restoreFocus?: boolean) => void;
 }) {
@@ -303,7 +320,7 @@ function MobileMenu({
           {labels.contact}
         </Link>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <LangSwitch lang={lang} labels={labels} href={switchHref} page={page} />
+          <LangSelect lang={lang} label={labels.landmarks.language} hrefIn={hrefIn} page={page} />
           <Button href={pagePath(lang, 'build')} variant="solid" icon="arrow" data-ev="calc_open" data-placement="mobile_menu">
             {labels.build}
           </Button>

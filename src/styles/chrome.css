@@ -68,26 +68,39 @@
   .nav-link[aria-current='page']::after { width: 100%; }
   button.nav-link::after { display: none; }
 
-  .lang-switch {
+  /* Language select (Header LangSelect): the native select is invisible over the face, so the phone's
+     own picker opens and the keyboard works as usual; the face shows the current code. */
+  .lang-select {
+    position: relative;
     display: inline-flex;
     height: 2rem;
-    padding: 2px;
-    gap: 2px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--white-15);
+    color: var(--white);
+    transition: border-color var(--dur-ui) var(--ease-standard);
+  }
+  .lang-select:hover { border-color: var(--white-25); }
+  .lang-select:focus-within { outline: 2px solid var(--white); outline-offset: 2px; }
+  .lang-select-face {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.5rem 0 0.75rem;
     font-size: 0.75rem;
     font-weight: 500;
+    pointer-events: none;
   }
-  .lang-switch > * {
-    display: grid;
-    place-items: center;
-    min-width: 2.25rem;
-    border-radius: var(--radius-pill);
-    color: var(--white-70);
-    transition: color var(--dur-ui) var(--ease-standard);
+  .lang-select-face svg { width: 0.875rem; height: 0.875rem; color: var(--white-70); }
+  .lang-select select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 1rem; /* no zoom on focus in iOS Safari */
+    appearance: none;
   }
-  .lang-switch > [aria-current] { background: var(--white-12); color: var(--white); }
-  .lang-switch > a:hover { color: var(--white); }
+  .lang-select option { color: #000; }
 
   .icon-btn {
     display: inline-grid;
@@ -261,8 +274,11 @@
 }
 
 /* Unlayered on purpose: must beat the `flex` utility on the same element. */
-html[data-lang='en'] .nf-ru,
-html[data-lang='ru'] .nf-en { display: none; }
+.nf-lang { display: none; }
+html[data-lang='en'] .nf-en,
+html[data-lang='ru'] .nf-ru,
+html[data-lang='zh'] .nf-zh,
+html[data-lang='es'] .nf-es { display: flex; }
 
 @layer components {
   /* last item of the Solutions dropdown: link to the calculator */

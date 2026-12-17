@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
-import { LANGS } from '../src/lib/i18n';
+import { HTML_LANG, LANGS } from '../src/lib/i18n';
 import { getDict } from '../src/content';
 import { pagePath } from '../src/lib/routes';
 
@@ -41,10 +41,10 @@ test.describe('locale roots', () => {
 
 // PRD §13 scenario 1 (partial until M2): language roots respond with correct <html lang>.
 for (const lang of LANGS) {
-  test(`${pagePath(lang, 'home')} renders with lang=${lang}`, async ({ page }) => {
+  test(`${pagePath(lang, 'home')} renders with lang=${HTML_LANG[lang]}`, async ({ page }) => {
     const res = await page.goto(pagePath(lang, 'home'));
     expect(res?.status()).toBe(200);
-    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('html')).toHaveAttribute('lang', HTML_LANG[lang]);
   });
 }
 
@@ -57,8 +57,10 @@ test('unknown path → 404 page with noindex, language from the path', async ({ 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(getDict('en').pages['404'].h1);
   await expect(page.getByRole('link', { name: getDict('en').pages['404'].cta })).toHaveAttribute('href', '/');
 
-  await page.goto('/ru/definitely-missing/');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(getDict('ru').pages['404'].h1);
-  await expect(page).toHaveTitle(new RegExp(getDict('ru').meta['404']));
+  for (const lang of ['ru', 'zh', 'es'] as const) {
+    await page.goto(`/${lang}/definitely-missing/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', HTML_LANG[lang]);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(getDict(lang).pages['404'].h1);
+    await expect(page).toHaveTitle(new RegExp(getDict(lang).meta['404']));
+  }
 });

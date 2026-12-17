@@ -259,3 +259,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Chinese pages: the site's faces have no CJK glyphs, so Chinese text uses the system's Chinese faces.
+   The negative tracking and the tight display line-heights are tuned for Latin and squeeze CJK. */
+:root:lang(zh) {
+  --font-display: var(--font-google-sans), 'Google Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Segoe UI', sans-serif;
+}
+:root:lang(zh) body * { letter-spacing: normal !important; }
+:root:lang(zh) :is(h1, h2, h3, .heading-1, .heading-2, .heading-page, .heading-cta) { line-height: 1.25 !important; }

@@ -33,8 +33,6 @@ type ProductPage = PageHero & {
 export type MetaKey = PageKey | '404';
 
 export interface Dict {
-  langName: Str;
-  otherName: Str;
   screens: Record<ScreenKey, Str>;
   meta: Record<MetaKey, Str>;
   nav: Record<'solutions' | 'cases' | 'projects' | 'about' | 'contact' | 'build' | 'menu' | 'close' | 'skip', Str>;
@@ -190,3 +188,41 @@ export interface AdminStrings {
   resolve: Str;
   ago: List;
 }
+
+/** UI strings not in the prototype (`ADDED`, content/added-strings.ts). */
+export interface AddedStrings {
+  landmarks: { main: Str; mobile: Str; language: Str };
+  hero: { label: Str };
+  legal: {
+    /** null on the English pages (the original); elsewhere: "Translation … the [English version] prevails." */
+    translation: { before: Str; link: Str; after: Str } | null;
+    cookies: {
+      h: Str;
+      intro: Str;
+      cols: readonly [Str, Str, Str, Str];
+      brand: readonly [Str, Str, Str];
+      noAnalytics: Str;
+      /** contains {provider} */
+      analytics: Str;
+      consent: Str;
+    };
+  };
+}
+
+/**
+ * What a language needs besides its Dict. EN and RU keep these inline in the per-object files
+ * (screens.ts, wallet-strings.ts, admin.ts, added-strings.ts, meta.ts); later languages bring one pack
+ * (content/locales/<lang>.ts).
+ */
+export interface LocalePack {
+  /** phone screens, SS */
+  screens: ScreenStrings;
+  /** wallet-design screen copy, WS */
+  wallet: import('./wallet-strings').WalletStrings;
+  /** admin panel mockup, ADM */
+  admin: AdminStrings;
+  added: AddedStrings;
+  /** meta descriptions (≤ 160 chars) of every page except the 404 */
+  metaDesc: Record<PageKey, Str>;
+}
+

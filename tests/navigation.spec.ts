@@ -1,22 +1,22 @@
 import { test, expect } from '@playwright/test';
-import { LANGS } from '../src/lib/i18n';
+import { HTML_LANG, LANGS } from '../src/lib/i18n';
 import { NOINDEX_PAGES, PAGE_KEYS, pagePath } from '../src/lib/routes';
 import { pageTitle } from '../src/lib/seo';
 import { getDict } from '../src/content';
 import { metaDesc } from '../src/content/meta';
 
-// PRD §13 scenario 1: every page of both languages.
+// PRD §13 scenario 1: every page of every language.
 for (const lang of LANGS) {
   for (const page of PAGE_KEYS) {
     const path = pagePath(lang, page);
     test(`page ${path}: status, lang, title, canonical, hreflang, disclaimer`, async ({ page: p }) => {
       const res = await p.goto(path);
       expect(res?.status()).toBe(200);
-      await expect(p.locator('html')).toHaveAttribute('lang', lang);
+      await expect(p.locator('html')).toHaveAttribute('lang', HTML_LANG[lang]);
       await expect(p).toHaveTitle(pageTitle(lang, page));
       await expect(p.locator('meta[name="description"]')).toHaveAttribute('content', metaDesc(lang, page));
       expect(await p.locator('link[rel="canonical"]').getAttribute('href')).toMatch(new RegExp(`${path.replace(/\//g, '\\/')}$`));
-      for (const [hl, target] of [['en', pagePath('en', page)], ['ru', pagePath('ru', page)], ['x-default', pagePath('en', page)]] as const) {
+      for (const [hl, target] of [...LANGS.map((l) => [HTML_LANG[l], pagePath(l, page)] as const), ['x-default', pagePath('en', page)] as const]) {
         const href = await p.locator(`link[rel="alternate"][hreflang="${hl}"]`).getAttribute('href');
         expect(new URL(href!).pathname).toBe(target);
       }
@@ -30,21 +30,25 @@ for (const lang of LANGS) {
   }
 }
 
-// PRD §13 scenario 2: language switch keeps the page (and the home anchor).
-test.describe('language switch', () => {
-  test('keeps the page', async ({ page }) => {
+// PRD §13 scenario 2: the language select keeps the page (and the home anchor).
+test.describe('language select', () => {
+  const select = (page: import('@playwright/test').Page) => page.locator('header .lang-select select').first();
+
+  test('lists every language and keeps the page', async ({ page }) => {
     await page.goto('/wallet/');
-    await page.locator('header .lang-switch a').click();
-    await expect(page).toHaveURL(/\/ru\/wallet\/$/);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect(select(page).locator('option')).toHaveCount(LANGS.length);
+    for (const [lang, url, html] of [['ru', /\/ru\/wallet\/$/, 'ru'], ['zh', /\/zh\/wallet\/$/, 'zh-Hans'], ['es', /\/es\/wallet\/$/, 'es'], ['en', /:\d+\/wallet\/$/, 'en']] as const) {
+      await select(page).selectOption(lang);
+      await expect(page).toHaveURL(url);
+      await expect(page.locator('html')).toHaveAttribute('lang', html);
+      await expect(select(page)).toHaveValue(lang);
+    }
   });
 
   test('keeps the home anchor', async ({ page }) => {
     await page.goto('/ru/#cases');
-    const link = page.locator('header .lang-switch a');
-    await expect(link).toHaveAttribute('href', '/#cases');
-    await link.click();
-    await expect(page).toHaveURL(/:\d+\/#cases$/);
+    await select(page).selectOption('es');
+    await expect(page).toHaveURL(/\/es\/#cases$/);
   });
 });
 

@@ -1,7 +1,7 @@
 /**
  * Generates raster brand assets from our logo (prototype LOGO) — run when the logo or copy changes:
  *   public/logo-512.png (JSON-LD Organization.logo), public/apple-touch-icon.png,
- *   public/og/{en,ru}.png (1200×630, PRD §10 / Q5: one per language).
+ *   public/og/<lang>.png (1200×630, PRD §10 / Q5: one per language of lib/i18n.ts LANGS).
  * The OG image does not use the hero poster: that footage is still under Q9.
  *
  *   pnpm make:brand-assets
@@ -26,7 +26,8 @@ async function main() {
   for (const lang of LANGS) {
     const d = getDict(lang);
     const [l1, l2] = typeof d.home.h1 === 'string' ? [d.home.h1, ''] : d.home.h1;
-    const font = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+    // CJK faces after the Latin ones: the Chinese title needs glyphs Helvetica doesn't have
+    const font = "'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <radialGradient id="glow" cx="50%" cy="0%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>

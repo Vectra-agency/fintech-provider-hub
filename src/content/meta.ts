@@ -1,9 +1,11 @@
 import type { Lang } from '@/lib/i18n';
 import type { PageKey } from '@/lib/routes';
 import { getDict } from './index';
+import { pack as ZH } from './locales/zh';
+import { pack as ES } from './locales/es';
 
 /**
- * PRD §8 `metaDesc`. Indexable pages have their own description written for search (≤ 160 chars,
+ * PRD §8 `metaDesc`. Every page has its own description written for search (≤ 160 chars,
  * `check:content` enforces it); the 404 falls back to dictionary text.
  */
 export const META_DESC_OVERRIDES: Record<Lang, Partial<Record<PageKey, string>>> = {
@@ -45,6 +47,8 @@ export const META_DESC_OVERRIDES: Record<Lang, Partial<Record<PageKey, string>>>
     refund: 'Возвраты и отмена по платежам FintechProviderHub Limited: подключение и разработка, регулярные платежи, комиссии провайдеров.',
     cookies: 'Cookie и хранение данных в браузере на fintechproviderhub.com: категории, правила согласия и технологии, которые сайт использует.',
   },
+  zh: ZH.metaDesc,
+  es: ES.metaDesc,
 };
 
 export const META_DESC_MAX = 160;

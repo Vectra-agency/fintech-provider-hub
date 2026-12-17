@@ -4,6 +4,8 @@
  */
 import type { Lang } from '@/lib/i18n';
 import type { ScreenStrings } from './types';
+import { pack as ZH } from './locales/zh';
+import { pack as ES } from './locales/es';
 
 export const SS = {
   en: {
@@ -244,4 +246,6 @@ export const SS = {
     rateNoteR: 'Курс обновляется каждые 30 секунд и фиксируется, когда вы создаёте заявку.',
     swipeReq: 'Проведите, чтобы создать заявку',
   },
+  zh: ZH.screens,
+  es: ES.screens,
 } as const satisfies Record<Lang, ScreenStrings>;

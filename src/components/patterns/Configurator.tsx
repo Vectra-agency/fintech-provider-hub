@@ -18,7 +18,7 @@ import {
 } from '@/content/products';
 import type { Dict } from '@/content/types';
 import { track } from '@/lib/analytics';
-import { TG_HANDLE, tgUrl } from '@/lib/i18n';
+import { PUNCT, TG_HANDLE, tgUrl } from '@/lib/i18n';
 import { BusinessIcon, CheckIcon, TelegramIcon } from '@/components/ui/icons';
 
 export type CalcProduct = { id: ProductId; name: string; short: string; terms: string; pts: readonly string[] };
@@ -567,11 +567,12 @@ export function Configurator({ lang, labels: L, products, privacyHref, initialPr
             </div>
           </div>
           <p className="calc-consent">
-            {L.consentPre}{' '}
+            {L.consentPre}
+            {PUNCT[lang].gap}
             <a href={privacyHref} target="_blank" rel="noopener">
               {L.consentLink}
             </a>
-            .
+            {PUNCT[lang].stop}
           </p>
           {errorLine}
           {navButtons}

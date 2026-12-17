@@ -1,4 +1,7 @@
 import type { Lang } from '@/lib/i18n';
+import type { AddedStrings } from './types';
+import { pack as ZH } from './locales/zh';
+import { pack as ES } from './locales/es';
 
 /**
  * UI strings that do NOT exist in the prototype (features marked [новое] in the PRD).
@@ -40,4 +43,6 @@ export const ADDED = {
       },
     },
   },
-} as const satisfies Record<Lang, unknown>;
+  zh: ZH.added,
+  es: ES.added,
+} as const satisfies Record<Lang, AddedStrings>;

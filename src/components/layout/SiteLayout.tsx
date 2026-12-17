@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import type { Lang } from '@/lib/i18n';
+import { HTML_LANG, type Lang } from '@/lib/i18n';
 import { HEAD_BOOT, DEFAULT_BRAND } from '@/lib/brand';
 import { display, inter } from '@/lib/fonts';
 import { jsonLd } from '@/lib/seo';
@@ -31,13 +31,11 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
   const d = getDict(lang);
   const labels = {
     ...d.nav,
-    langName: d.langName,
-    otherName: d.otherName,
     landmarks: ADDED[lang].landmarks,
     sol: d.sol.map(({ id, name, short }) => ({ id, name, short })),
   };
   return (
-    <html lang={lang} className={`${display.variable} ${inter.variable}`} data-brand={DEFAULT_BRAND} suppressHydrationWarning>
+    <html lang={HTML_LANG[lang]} data-lang={lang} className={`${display.variable} ${inter.variable}`} data-brand={DEFAULT_BRAND} suppressHydrationWarning>
       {/* App Router root-layout shell (rendered by app/(en)/layout.tsx and app/ru/layout.tsx); the rule targets the Pages Router */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>

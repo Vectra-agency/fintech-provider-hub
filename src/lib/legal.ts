@@ -37,8 +37,13 @@ export interface LegalDoc {
 }
 
 const SITE_PATHS = Object.values(FILE).join('|');
-// **bold** | [text](href) | bare https URL | bare site path such as "/terms" after a space or at the start
-const TOKEN = new RegExp(String.raw`\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s)]+)|(?<=^|\s)(\/(?:${SITE_PATHS}))(?=[\s.,;:)]|$)`, 'g');
+// full-width punctuation (Chinese) ends a bare URL or path like ASCII punctuation does
+const CJK_PUNCT = '）。，；：、';
+// **bold** | [text](href) | bare https URL | bare site path such as "/terms" after a space, a CJK character or at the start
+const TOKEN = new RegExp(
+  String.raw`\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s)${CJK_PUNCT}]+)|(?<=^|\s|[\u3000-\u9fff\uff00-\uffef])(\/(?:${SITE_PATHS}))(?=[\s.,;:)${CJK_PUNCT}]|$)`,
+  'g',
+);
 
 export function parseInline(line: string): Paragraph {
   const out: Paragraph = [];

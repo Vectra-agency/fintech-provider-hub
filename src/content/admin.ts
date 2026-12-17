@@ -1,6 +1,8 @@
 /** Admin-panel mockup copy (started as the prototype object `ADM`). */
 import type { Lang } from '@/lib/i18n';
 import type { AdminStrings } from './types';
+import { pack as ZH } from './locales/zh';
+import { pack as ES } from './locales/es';
 
 export const ADM = {
   en: {
@@ -49,4 +51,6 @@ export const ADM = {
     resolve: 'Решено',
     ago: ['2 мин', '5 мин', '12 мин', '1 ч', '3 ч', 'Вчера'],
   },
+  zh: ZH.admin,
+  es: ES.admin,
 } as const satisfies Record<Lang, AdminStrings>;

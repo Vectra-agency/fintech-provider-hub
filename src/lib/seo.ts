@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { type Lang, OG_LOCALE, otherLang, tgUrl } from './i18n';
+import { HTML_LANG, LANGS, type Lang, OG_LOCALE, tgUrl } from './i18n';
 import { type PageKey, NOINDEX_PAGES, pagePath } from './routes';
 import { getDict } from '@/content';
 import { metaDesc } from '@/content/meta';
@@ -22,7 +22,12 @@ export function pageTitle(lang: Lang, page: PageKey): string {
   return page === 'home' ? d.meta.home : `${d.meta[page]} · ${SITE_NAME}`;
 }
 
-/** PRD §10: title, description, canonical, hreflang (en / ru / x-default = the English page, the default locale), OG/Twitter, noindex for legal drafts. */
+/** hreflang → path of the page in every language, x-default = the English page (the default locale). */
+export function hreflangs(page: PageKey, base = ''): Record<string, string> {
+  return { ...Object.fromEntries(LANGS.map((l) => [HTML_LANG[l], base + pagePath(l, page)])), 'x-default': base + pagePath('en', page) };
+}
+
+/** PRD §10: title, description, canonical, hreflang for every language, OG/Twitter, noindex for legal pages under review. */
 export function pageMetadata(lang: Lang, page: PageKey): Metadata {
   const title = pageTitle(lang, page);
   const description = metaDesc(lang, page);
@@ -33,7 +38,7 @@ export function pageMetadata(lang: Lang, page: PageKey): Metadata {
     description,
     alternates: {
       canonical: url,
-      languages: { en: pagePath('en', page), ru: pagePath('ru', page), 'x-default': pagePath('en', page) },
+      languages: hreflangs(page),
     },
     robots: NOINDEX_PAGES.has(page) ? { index: false, follow: true } : undefined,
     openGraph: {
@@ -43,7 +48,7 @@ export function pageMetadata(lang: Lang, page: PageKey): Metadata {
       description,
       url,
       locale: OG_LOCALE[lang],
-      alternateLocale: [OG_LOCALE[otherLang(lang)]],
+      alternateLocale: LANGS.filter((l) => l !== lang).map((l) => OG_LOCALE[l]),
       // Q5 default: one image per language (scripts/make-brand-assets.ts)
       images: [{ url: `/og/${lang}.png`, width: 1200, height: 630, alt: SITE_NAME }],
     },
@@ -73,14 +78,14 @@ export function jsonLd(lang: Lang, description: string) {
         logo: `${SITE_URL}/logo-512.png`,
         description,
         sameAs: [tgUrl()],
-        contactPoint: { '@type': 'ContactPoint', contactType: 'sales', url: tgUrl(), availableLanguage: ['English', 'Russian'] },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'sales', url: tgUrl(), availableLanguage: ['English', 'Russian', 'Chinese', 'Spanish'] },
       },
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
         name: SITE_NAME,
         url: `${SITE_URL}/`,
-        inLanguage: lang,
+        inLanguage: HTML_LANG[lang],
         publisher: { '@id': org },
       },
     ],
