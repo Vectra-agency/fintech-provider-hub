@@ -166,7 +166,7 @@ export function Configurator({ lang, labels: L, products, privacyHref, initialPr
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 12_000);
-      const res = await fetch('/api/lead', {
+      const res = await fetch('/api/lead/', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...r, website: form.website }),

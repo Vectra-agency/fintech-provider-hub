@@ -79,42 +79,37 @@
   ],
   "redirects": [
     {
-      "source": "/en/payments/:path*",
+      "source": "/en/payments/:path(.*)",
       "destination": "/payouts/",
       "permanent": true
     },
     {
-      "source": "/en/development/:path*",
+      "source": "/en/development/:path(.*)",
       "destination": "/white-label/",
       "permanent": true
     },
     {
-      "source": "/en",
-      "destination": "/",
+      "source": "/en/:path(.*)",
+      "destination": "/:path",
       "permanent": true
     },
     {
-      "source": "/en/:path*",
-      "destination": "/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/payments/:path*",
+      "source": "/payments/:path(.*)",
       "destination": "/payouts/",
       "permanent": true
     },
     {
-      "source": "/development/:path*",
+      "source": "/development/:path(.*)",
       "destination": "/white-label/",
       "permanent": true
     },
     {
-      "source": "/ru/payments/:path*",
+      "source": "/ru/payments/:path(.*)",
       "destination": "/ru/payouts/",
       "permanent": true
     },
     {
-      "source": "/ru/development/:path*",
+      "source": "/ru/development/:path(.*)",
       "destination": "/ru/white-label/",
       "permanent": true
     }

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type APIRequestContext } from '@playwright/test';
 import { LANGS } from '../src/lib/i18n';
 import { getDict } from '../src/content';
 import { pagePath } from '../src/lib/routes';
@@ -13,25 +13,29 @@ test.describe('locale roots', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
+  // Vercel first adds the trailing slash (308), then applies the vercel.json redirects (308)
+  const landsOn = async (request: APIRequestContext, from: string) => {
+    const first = await request.get(from, { maxRedirects: 0 });
+    expect(first.status(), from).toBe(308);
+    const res = await request.get(from);
+    expect(res.status(), from).toBe(200);
+    return new URL(res.url()).pathname;
+  };
+
   test('old /en/ URLs redirect permanently to the unprefixed pages (vercel.json)', async ({ request }) => {
-    for (const [from, to] of [['/en/', '/'], ['/en', '/'], ['/en/wallet/', '/wallet/'], ['/en/about/', '/about/'], ['/en/payments/', '/payouts/']] as const) {
-      const res = await request.get(from, { maxRedirects: 0 });
-      expect(res.status(), from).toBe(308); // Vercel `permanent: true`
-      expect(new URL(res.headers()['location']!, 'http://x').pathname, from).toBe(to);
-    }
+    for (const [from, to] of [['/en/', '/'], ['/en', '/'], ['/en/wallet/', '/wallet/'], ['/en/about', '/about/'], ['/en/payments/', '/payouts/']] as const)
+      expect(await landsOn(request, from), from).toBe(to);
   });
 
   test('old solution pages redirect permanently to their successors', async ({ request }) => {
     for (const [from, to] of [
       ['/payments/', '/payouts/'],
+      ['/payments', '/payouts/'],
       ['/development/', '/white-label/'],
       ['/ru/payments/', '/ru/payouts/'],
       ['/ru/development/', '/ru/white-label/'],
-    ] as const) {
-      const res = await request.get(from, { maxRedirects: 0 });
-      expect(res.status(), from).toBe(308); // Vercel `permanent: true`
-      expect(new URL(res.headers()['location']!, 'http://x').pathname, from).toBe(to);
-    }
+    ] as const)
+      expect(await landsOn(request, from), from).toBe(to);
   });
 });
 

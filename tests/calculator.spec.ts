@@ -16,7 +16,7 @@ test.beforeEach(async ({ context }) => {
 
 test('full flow: business → products → details → request, sent through /api/lead', async ({ page }) => {
   let body: Record<string, unknown> | null = null;
-  await page.route('**/api/lead', async (r) => {
+  await page.route(/\/api\/lead\/$/, async (r) => {
     body = r.request().postDataJSON() as Record<string, unknown>;
     await r.fulfill({ status: 200, json: { ok: true } });
   });
@@ -121,7 +121,7 @@ test('copy fallback selects the request text and explains', async ({ page }) => 
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) }, configurable: true });
     document.execCommand = () => false;
   });
-  await page.route('**/api/lead', (r) => r.fulfill({ status: 503, json: { ok: false } }));
+  await page.route(/\/api\/lead\/$/, (r) => r.fulfill({ status: 503, json: { ok: false } }));
   await page.goto('/build/?business=vpn');
   const C = en.calc;
   const calc = calcOf(page);

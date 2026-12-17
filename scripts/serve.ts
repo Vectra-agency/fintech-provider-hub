@@ -1,8 +1,8 @@
 /**
  * Local stand-in for Vercel: serves the static export (out/) the way the Vercel deployment does,
  * so e2e tests and previews exercise the real routing rules:
- *  - redirects and headers from vercel.json (the path patterns we use: `:name`, `:name*`, `(.*)`, `has: host`);
- *  - trailing slash (next.config trailingSlash): /build → 308 /build/;
+ *  - trailing slash first, as on Vercel (next.config trailingSlash): /build → 308 /build/;
+ *  - then redirects and headers from vercel.json (the path patterns we use: `:name`, `:name*`, `:name(.*)`, `(.*)`, `has: host`);
  *  - /api/lead → src/server/lead.ts (TG_BOT_TOKEN / TG_CHAT_ID from the environment; without them 503);
  *  - unknown paths → out/404.html with status 404.
  * Over plain http on localhost it drops `upgrade-insecure-requests` and HSTS: WebKit would otherwise
@@ -48,14 +48,17 @@ function compile(source: string) {
   const names: string[] = [];
   let re = '^';
   let last = 0;
-  const token = /\/:(\w+)\*|:(\w+)|\(\.\*\)/g;
+  const token = /\/:(\w+)\*|:(\w+)\(\.\*\)|:(\w+)|\(\.\*\)/g;
   for (let m = token.exec(source); m; m = token.exec(source)) {
     re += esc(source.slice(last, m.index));
-    if (m[1]) {
+    if (m[2]) {
+      names.push(m[2]);
+      re += '(.*)';
+    } else if (m[1]) {
       names.push(m[1]);
       re += '(?:/(.*))?';
-    } else if (m[2]) {
-      names.push(m[2]);
+    } else if (m[3]) {
+      names.push(m[3]);
       re += '([^/]+)';
     } else {
       names.push(String(names.length));
@@ -112,14 +115,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     res.end(req.method === 'HEAD' ? undefined : data);
   };
 
-  for (const r of config.redirects) {
-    const params = match(r.source, path);
-    if (!params) continue;
-    const to = r.destination.replace(/:(\w+)\*?/g, (_, n: string) => params[n] ?? '').replace(/\/{2,}/g, '/');
-    return send(r.statusCode ?? (r.permanent ? 308 : 307), { Location: to + url.search });
-  }
-
-  if (path === '/api/lead' || path === '/api/lead/') {
+  // the site posts to /api/lead/ (trailing slash, like every URL here); Vercel 308s /api/lead to it
+  if (path === '/api/lead/') {
     const request = new Request(url, {
       method: req.method,
       headers: Object.entries(req.headers).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)] as [string, string]])),
@@ -133,6 +130,13 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   }
 
   if (!path.endsWith('/') && !extname(path)) return send(308, { Location: `${path}/${url.search}` });
+
+  for (const r of config.redirects) {
+    const params = match(r.source, path);
+    if (!params) continue;
+    const to = r.destination.replace(/:(\w+)\*?/g, (_, n: string) => params[n] ?? '').replace(/\/{2,}/g, '/');
+    return send(r.statusCode ?? (r.permanent ? 308 : 307), { Location: to + url.search });
+  }
 
   const found = file(path);
   if (found) return send(200, { ...headersFor(path, host), 'Content-Type': TYPES[extname(found)] ?? 'application/octet-stream' }, readFileSync(found));
